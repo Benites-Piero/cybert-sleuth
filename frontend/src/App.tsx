@@ -3,6 +3,11 @@ import type { Session } from '@supabase/supabase-js'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import './App.css'
 import { SettingsPanel } from './SettingsPanel'
+import { Logo } from './components/Logo'
+import { Mascot } from './components/Mascot'
+import { createRadarEngine, difficultyFor, type RadarCase } from './data/radarEngine'
+
+const radarEngine = createRadarEngine()
 type Page = 'inicio' | 'academia' | 'radar' | 'laboratorios' | 'ranking' | 'progreso' | 'configuracion'
 type LessonDetail = {
   title: string
@@ -14,7 +19,6 @@ type LessonDetail = {
   challengeAnswer: number
   challengeFeedback: string
 }
-
 type Module = {
   id: string
   number: string
@@ -25,15 +29,6 @@ type Module = {
   duration: string
   icon: string
   lessons: LessonDetail[]
-}
-
-type RadarThreat = {
-  id: string
-  category: string
-  source: string
-  message: string
-  isSafe: boolean
-  explanation: string
 }
 
 type LabScenario = {
@@ -180,7 +175,6 @@ const navigation: { id: Page; label: string; icon: string }[] = [
   { id: 'progreso', label: 'Mi progreso', icon: '▥' },
   { id: 'configuracion', label: 'Configuración', icon: '⚙' },
 ]
-
 
 const modules: Module[] = [
   {
@@ -421,105 +415,6 @@ const modules: Module[] = [
   },
 ]
 
-const radarPool: RadarThreat[] = [
-  {
-    id: 'r1',
-    category: 'CORREO ELECTRÓNICO',
-    source: 'soporte@netflix-pagos-alerta.test',
-    message: 'Tu suscripción fue rechazada. Actualiza tu tarjeta hoy en este enlace para evitar cargos extra.',
-    isSafe: false,
-    explanation: 'Dominio falso (-pagos-alerta.test) buscando robar datos bancarios.',
-  },
-  {
-    id: 'r2',
-    category: 'NOTIFICACIÓN INTERNA',
-    source: 'Plataforma Académica Oficial (Sesión iniciada)',
-    message: 'Recordatorio: La entrega del proyecto de ciencias vence este viernes a las 18:00.',
-    isSafe: true,
-    explanation: 'Aviso informativo dentro de tu sesión oficial sin enlaces externos ni solicitud de claves.',
-  },
-  {
-    id: 'r3',
-    category: 'MENSAJE SMS',
-    source: '+51 900-000-111',
-    message: 'CORREOS: Tu paquete está retenido en aduana. Paga S/ 4.50 aquí: http://bit.ly/paquete-urgente-test',
-    isSafe: false,
-    explanation: 'Estafa clásica de smishing con enlace acortado para capturar tarjetas.',
-  },
-  {
-    id: 'r4',
-    category: 'PERMISOS DE APP',
-    source: 'App "Linterna LED Gratis"',
-    message: 'Esta aplicación solicita permiso para leer tus SMS, contactos y ubicación en segundo plano.',
-    isSafe: false,
-    explanation: 'Una linterna jamás necesita leer tus mensajes ni tus contactos.',
-  },
-  {
-    id: 'r5',
-    category: 'SEGURIDAD DE CUENTA',
-    source: 'Google Security (accounts.google.com)',
-    message: 'Se activó correctamente tu verificación en dos pasos mediante llave de acceso en este dispositivo.',
-    isSafe: true,
-    explanation: 'Dominio oficial legítimo confirmando una acción que tú realizaste.',
-  },
-  {
-    id: 'r6',
-    category: 'REDES SOCIALES',
-    source: 'Mensaje directo de cuenta recién creada',
-    message: '¡Hola! Soy del soporte de Instagram, detectamos derechos de autor en tu foto. Inicia sesión aquí o borramos tu cuenta.',
-    isSafe: false,
-    explanation: 'El soporte real nunca te escribe por mensaje directo amenazando con borrar tu cuenta.',
-  },
-  {
-    id: 'r7',
-    category: 'CONEXIÓN WI-FI',
-    source: 'Red "WiFi_Gratis_Aeropuerto_VIP"',
-    message: 'Red abierta sin contraseña que te pide iniciar sesión con tu cuenta de Google o Facebook para darte internet.',
-    isSafe: false,
-    explanation: 'Portal cautivo falso diseñado para robar credenciales mediante redes públicas.',
-  },
-  {
-    id: 'r8',
-    category: 'BUENAS PRÁCTICAS',
-    source: 'Actualización del sistema operativo',
-    message: 'Actualización de seguridad disponible en Ajustes del sistema para corregir vulnerabilidades críticas.',
-    isSafe: true,
-    explanation: 'Instalar parches oficiales desde Ajustes protege tu dispositivo contra fallos conocidos.',
-  },
-  {
-    id: 'r9',
-    category: 'ARCHIVO ADJUNTO',
-    source: 'factura_pendiente_2026.pdf.exe',
-    message: 'Un remitente desconocido te envía un comprobante comprimido listo para ejecutar.',
-    isSafe: false,
-    explanation: 'Doble extensión (.pdf.exe): es un programa ejecutable disfrazado de documento PDF.',
-  },
-  {
-    id: 'r10',
-    category: 'AUDIO / IA',
-    source: 'Número desconocido por WhatsApp',
-    message: 'Nota de voz con la voz de tu amigo: "Perdí mi celular, deposita urgente a esta cuenta nueva y no le digas a nadie".',
-    isSafe: false,
-    explanation: 'Posible clonación de voz con IA; siempre verifica llamando al número real de tu amigo.',
-  },
-  {
-    id: 'r11',
-    category: 'GESTOR DE CLAVES',
-    source: 'Autocompletado del navegador',
-    message: 'El navegador no autocompleta tu contraseña porque la URL es "g00gle.com" en lugar de "google.com".',
-    isSafe: true,
-    explanation: 'El navegador te está protegiendo al detectar que el dominio falso no coincide con el real.',
-  },
-  {
-    id: 'r12',
-    category: 'VIDEOJUEGOS',
-    source: 'Chat público de partida',
-    message: 'Descarga este mod gratis y desactiva Windows Defender porque lo detecta por error.',
-    isSafe: false,
-    explanation: 'Pedir que desactives el antivirus es señal directa de malware oculto.',
-  },
-]
-
 const labScenarios: LabScenario[] = [
   {
     id: 'phishing',
@@ -661,6 +556,7 @@ function App() {
   const [loginSpecialty, setLoginSpecialty] = useState('Detective de Phishing')
   const [authError, setAuthError] = useState<string | null>(null)
   const [authSubmitting, setAuthSubmitting] = useState(false)
+  const [signupSuccessEmail, setSignupSuccessEmail] = useState<string | null>(null)
 
   const [active, setActive] = useState<Page>('inicio')
   const [search, setSearch] = useState('')
@@ -682,8 +578,7 @@ function App() {
 
   // Modo Radar Infinito
   const [radarRunning, setRadarRunning] = useState(false)
-  const [radarIndex, setRadarIndex] = useState(0)
-  const [radarOrder, setRadarOrder] = useState<number[]>(() => radarPool.map((_, i) => i))
+  const [radarCase, setRadarCase] = useState<RadarCase | null>(null)
   const [radarTimer, setRadarTimer] = useState(15)
   const [radarSessionScore, setRadarSessionScore] = useState(0)
   const [radarSessionStreak, setRadarSessionStreak] = useState(0)
@@ -718,7 +613,7 @@ function App() {
     }
   }
 
- const [profileError, setProfileError] = useState<string | null>(null)
+  const [profileError, setProfileError] = useState<string | null>(null)
 
   const loadUserProfile = async (currentSession: Session) => {
     setProfileError(null)
@@ -756,10 +651,11 @@ function App() {
     }
 
     if (data) {
-const row = normalizeProfile(data as Partial<ProfileRow>, userId)
-if (window.location.hash === '#') {
-  window.history.replaceState(null, '', window.location.pathname)
-}      const today = getTodayKey()
+      const row = normalizeProfile(data as Partial<ProfileRow>, userId)
+      if (window.location.hash === '#') {
+        window.history.replaceState(null, '', window.location.pathname)
+      }
+      const today = getTodayKey()
       const yesterday = getYesterdayKey()
 
       if (row.last_active_date !== today) {
@@ -882,8 +778,9 @@ if (window.location.hash === '#') {
 
     try {
       if (authMode === 'signup') {
-        const { error } = await supabase.auth.signUp({
-          email: emailInput.trim(),
+        const cleanEmail = emailInput.trim()
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
           password: passwordInput,
           options: {
             data: {
@@ -895,6 +792,9 @@ if (window.location.hash === '#') {
         })
         if (error) throw error
         playSound('levelup')
+        if (!data.session) {
+          setSignupSuccessEmail(cleanEmail)
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: emailInput.trim(),
@@ -905,11 +805,15 @@ if (window.location.hash === '#') {
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error de autenticación'
-      setAuthError(
-        msg.includes('Invalid login')
-          ? 'Correo o contraseña incorrectos.'
-          : msg
-      )
+      if (msg.includes('Invalid login')) {
+        setAuthError('Correo o contraseña incorrectos.')
+      } else if (msg.includes('Email not confirmed')) {
+        setAuthError('Tu cuenta aún no está activada. Abre tu Gmail y haz clic en el enlace de confirmación.')
+      } else if (msg.includes('User already registered')) {
+        setAuthError('Este correo ya está registrado. Inicia sesión o revisa tu Gmail si aún no lo confirmaste.')
+      } else {
+        setAuthError(msg)
+      }
     } finally {
       setAuthSubmitting(false)
     }
@@ -921,7 +825,7 @@ if (window.location.hash === '#') {
     setRadarRunning(false)
   }
 
-if (authLoading || (session && !profile)) {
+  if (authLoading || (session && !profile)) {
     return (
       <div className="login-screen">
         <div className="login-card" style={{ textAlign: 'center' }}>
@@ -944,20 +848,47 @@ if (authLoading || (session && !profile)) {
   }
 
   if (!session || !profile) {
+    if (signupSuccessEmail) {
+      return (
+        <div className="login-screen">
+          <div className="login-card confirm-email-card">
+            <div className="confirm-brand">
+              CYBER <span>SLEUTH</span>
+            </div>
+
+            <div className="confirm-check" aria-hidden="true">
+              ✓
+            </div>
+
+            <h2>Revisa tu Gmail</h2>
+            <p>
+              Gracias, <strong>{loginName.trim() || 'Agente'}</strong>. Enviamos un enlace de activación a{' '}
+              <strong>{signupSuccessEmail}</strong>. Abre tu correo (revisa también la carpeta de{' '}
+              <strong>Spam</strong>) para confirmar tu cuenta antes de entrar.
+            </p>
+
+            <button
+              type="button"
+              className="confirm-back-btn"
+              onClick={() => {
+                setSignupSuccessEmail(null)
+                setAuthMode('login')
+                setAuthError(null)
+              }}
+            >
+              Volver a Iniciar sesión
+            </button>
+          </div>
+        </div>
+      )
+    }
+
     return (
       <div className="login-screen">
         <div className="login-card">
           <div className="login-brand">
-            <div className="brand-icon">
-              <span>CS</span>
-              <i />
-            </div>
-            <div>
-              <h2>CYBER SLEUTH</h2>
-              <span>ACADEMIA DE DEFENSA DIGITAL</span>
-            </div>
+            <Logo size={42} />
           </div>
-
           {!isSupabaseConfigured && (
             <div className="feedback-box feedback-warning" style={{ marginBottom: 18 }}>
               <span className="feedback-icon">!</span>
@@ -1176,19 +1107,18 @@ if (authLoading || (session && !profile)) {
       setRecoveryOpen(true)
       return
     }
-    const shuffled = [...radarPool.keys()].sort(() => Math.random() - 0.5)
-    setRadarOrder(shuffled)
-    setRadarIndex(0)
-    setRadarTimer(15)
     setRadarSessionScore(0)
     setRadarSessionStreak(0)
     setRadarResult(null)
+    setRadarTimer(15)
+    setRadarCase(radarEngine.next(difficultyFor(0, level)))
     setRadarRunning(true)
   }
 
-const handleRadarAnswer = (userSaysSafe: boolean | null) => {
-    const threat = radarPool[radarOrder[radarIndex % radarOrder.length]]
-    const isCorrect = userSaysSafe !== null && userSaysSafe === threat.isSafe
+  const handleRadarAnswer = (userSaysSafe: boolean | null) => {
+    if (!radarCase || radarResult !== null) return
+    const isCorrect = userSaysSafe !== null && userSaysSafe === radarCase.isSafe
+    radarEngine.report(radarCase, isCorrect)
 
     if (isCorrect) {
       const nextStreak = radarSessionStreak + 1
@@ -1198,8 +1128,8 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
       const earned = isDailyCapReached ? 5 : baseEarned
 
       setRadarSessionStreak(nextStreak)
-      setRadarSessionScore((s) => s + earned)
-      setCombo((c) => Math.min(5, c + 1))
+      setRadarSessionScore(prev => prev + earned)
+      setCombo(prev => Math.min(5, prev + 1))
       syncProfile({
         xp: profile.xp + earned,
         daily_xp: profile.daily_xp + earned,
@@ -1210,8 +1140,8 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
       setRadarResult({
         ok: true,
         text: isDailyCapReached
-          ? `¡Detección correcta! (Modo entrenamiento: +5 XP por meta diaria alcanzada. Completa Academia o Laboratorios para más XP). ${threat.explanation}`
-          : `¡Detección correcta! ${threat.explanation}`,
+          ? `¡Detección correcta! (Modo entrenamiento: +5 XP por meta diaria alcanzada. Completa Academia o Laboratorios para más XP)`
+          : `¡Detección correcta! ${radarCase.explanation}`,
         xpEarned: earned,
       })
     } else {
@@ -1221,8 +1151,8 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
         ok: false,
         text:
           userSaysSafe === null
-            ? `¡Tiempo agotado! (-1 ❤️) ${threat.explanation}`
-            : `¡Caíste en la trampa! (-1 ❤️) ${threat.explanation}`,
+            ? `¡Tiempo agotado! (-1 ❤️) ${radarCase.explanation}`
+            : `¡Caíste en la trampa! (-1 ❤️) ${radarCase.explanation}`,
         xpEarned: 0,
       })
     }
@@ -1236,9 +1166,9 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
       setRecoveryOpen(true)
       return
     }
-    setRadarIndex(i => i + 1)
-    setRadarTimer(15)
     setRadarResult(null)
+    setRadarTimer(15)
+    setRadarCase(radarEngine.next(difficultyFor(radarSessionStreak, level)))
   }
 
   const selectLab = (labId: string) => {
@@ -1283,7 +1213,7 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
     }
   }
 
-     const renderModuleCards = () => {
+  const renderModuleCards = () => {
     const totalPathLessons = filteredModules.reduce((acc, m) => acc + m.lessons.length, 0)
     const completedTotal = filteredModules.reduce(
       (acc, m) =>
@@ -1434,24 +1364,15 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
     )
   }
 
-
   return (
     <div className={`app-shell ${shakeScreen ? 'screen-shake' : ''}`}>
       {toastMessage && <div className="xp-toast">{toastMessage}</div>}
 
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-icon">
-            <span>CS</span>
-            <i />
-          </div>
-          <div>
-            <h2>CYBER SLEUTH</h2>
-            <span>DIGITAL ACADEMY</span>
-          </div>
+          <Logo size={38} />
         </div>
-
-       <div className="bt-profile-card">
+        <div className="bt-profile-card">
           <div
             className="bt-avatar-ring"
             onClick={() => changePage('configuracion')}
@@ -1551,15 +1472,14 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
             <span className="status-dot" />
             PostgreSQL sincronizado
           </div>
-            <button
-              type="button"
-              className="logout-mini"
-              onClick={handleLogout}
-              title="Cerrar sesión"
-            >
-              Salir
-            </button>
-      
+          <button
+            type="button"
+            className="logout-mini"
+            onClick={handleLogout}
+            title="Cerrar sesión"
+          >
+            Salir
+          </button>
         </div>
       </aside>
 
@@ -1607,9 +1527,10 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
             <>
               <div className="welcome">
                 <div className="welcome-content">
-                <span className="eyebrow">
-  AGENTE ACTIVO · {profile.institution.toUpperCase()} · {getFormattedTodayDate()}
-</span>
+                  <Mascot mood="feliz" size={130} />
+                  <span className="eyebrow">
+                    AGENTE ACTIVO · {profile.institution.toUpperCase()} · {getFormattedTodayDate()}
+                  </span>
                   <h1>Hola, <span>{profile.username}.</span></h1>
                   <p>
                     Mantén tu racha de <strong>{profile.streak_days} {profile.streak_days === 1 ? 'día' : 'días'}</strong>, supera retos interactivos y escala posiciones en la Liga COAR en tiempo real.
@@ -1632,23 +1553,24 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
                   <div className="progress-track">
                     <div className="progress-fill" style={{ width: `${dailyGoalPct}%` }} />
                   </div>
-<div className="week-dots">
-            {WEEK_LABELS.map((day, idx) => {
-              const todayIdx = getTodayWeekIndex()
-              const diff = (todayIdx - idx + 7) % 7
-              const isActive = diff < Math.min(profile.streak_days, 7)
-              const isToday = idx === todayIdx
-              return (
-                <span
-                  key={day}
-                  className={`day-chip ${isActive ? 'active' : ''} ${isToday ? 'today' : ''}`}
-                  title={isToday ? 'Hoy' : undefined}
-                >
-                  {day}
-                </span>
-              )
-            })}
-          </div>                </div>
+                  <div className="week-dots">
+                    {WEEK_LABELS.map((day, idx) => {
+                      const todayIdx = getTodayWeekIndex()
+                      const diff = (todayIdx - idx + 7) % 7
+                      const isActive = diff < Math.min(profile.streak_days, 7)
+                      const isToday = idx === todayIdx
+                      return (
+                        <span
+                          key={day}
+                          className={`day-chip ${isActive ? 'active' : ''} ${isToday ? 'today' : ''}`}
+                          title={isToday ? 'Hoy' : undefined}
+                        >
+                          {day}
+                        </span>
+                      )
+                    })}
+                  </div>
+                </div>
               </div>
 
               <div className="stats-grid">
@@ -1668,96 +1590,98 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
 
                 <div className="stat-card">
                   <span className="stat-icon">✓</span>
-                  <span className="stat-label">Dominio de  Academia</span>
+                  <span className="stat-label">Dominio de Academia</span>
                   <strong>{percentage}%</strong>
                   <span className="stat-note">{completedCount} de {totalLessons} retos superados</span>
                 </div>
               </div>
-<div className="rings-grid">
-        <div className="ring-card">
-          <div className="ring-svg-wrap">
-            <svg className="ring-svg" viewBox="0 0 62 62">
-              <circle className="ring-track" cx="31" cy="31" r="24" />
-              <circle
-                className="ring-fill"
-                cx="31"
-                cy="31"
-                r="24"
-                strokeDasharray={151}
-                strokeDashoffset={151 - (151 * Math.min(100, percentage)) / 100}
-              />
-            </svg>
-            <span className="ring-value">{percentage}%</span>
-          </div>
-          <div>
-            <strong style={{ display: 'block', fontSize: '14px' }}>Ruta Academia</strong>
-            <span style={{ fontSize: '12px', color: 'var(--muted)' }}>
-              {completedCount}/{totalLessons} retos listos
-            </span>
-          </div>
-        </div>
 
-        <div className="ring-card">
-          <div className="ring-svg-wrap">
-            <svg className="ring-svg" viewBox="0 0 62 62">
-              <circle className="ring-track" cx="31" cy="31" r="24" />
-              <circle
-                className="ring-fill cyan"
-                cx="31"
-                cy="31"
-                r="24"
-                strokeDasharray={151}
-                strokeDashoffset={151 - (151 * Math.min(100, Math.round(dailyGoalPct))) / 100}
-              />
-            </svg>
-            <span className="ring-value">{Math.min(100, Math.round(dailyGoalPct))}%</span>
-          </div>
-          <div>
-            <strong style={{ display: 'block', fontSize: '14px' }}>Meta Diaria</strong>
-            <span style={{ fontSize: '12px', color: 'var(--muted)' }}>
-              {profile.daily_xp}/{dailyGoal} XP hoy
-            </span>
-          </div>
-        </div>
+              <div className="rings-grid">
+                <div className="ring-card">
+                  <div className="ring-svg-wrap">
+                    <svg className="ring-svg" viewBox="0 0 62 62">
+                      <circle className="ring-track" cx="31" cy="31" r="24" />
+                      <circle
+                        className="ring-fill"
+                        cx="31"
+                        cy="31"
+                        r="24"
+                        strokeDasharray={151}
+                        strokeDashoffset={151 - (151 * Math.min(100, percentage)) / 100}
+                      />
+                    </svg>
+                    <span className="ring-value">{percentage}%</span>
+                  </div>
+                  <div>
+                    <strong style={{ display: 'block', fontSize: '14px' }}>Ruta Academia</strong>
+                    <span style={{ fontSize: '12px', color: 'var(--muted)' }}>
+                      {completedCount}/{totalLessons} retos listos
+                    </span>
+                  </div>
+                </div>
 
-        <div className="ring-card">
-          <div className="ring-svg-wrap">
-            <svg className="ring-svg" viewBox="0 0 62 62">
-              <circle className="ring-track" cx="31" cy="31" r="24" />
-              <circle
-                className="ring-fill amber"
-                cx="31"
-                cy="31"
-                r="24"
-                strokeDasharray={151}
-                strokeDashoffset={
-                  151 -
-                  (151 *
-                    Math.min(
-                      100,
-                      labScenarios.length > 0
+                <div className="ring-card">
+                  <div className="ring-svg-wrap">
+                    <svg className="ring-svg" viewBox="0 0 62 62">
+                      <circle className="ring-track" cx="31" cy="31" r="24" />
+                      <circle
+                        className="ring-fill cyan"
+                        cx="31"
+                        cy="31"
+                        r="24"
+                        strokeDasharray={151}
+                        strokeDashoffset={151 - (151 * Math.min(100, Math.round(dailyGoalPct))) / 100}
+                      />
+                    </svg>
+                    <span className="ring-value">{Math.min(100, Math.round(dailyGoalPct))}%</span>
+                  </div>
+                  <div>
+                    <strong style={{ display: 'block', fontSize: '14px' }}>Meta Diaria</strong>
+                    <span style={{ fontSize: '12px', color: 'var(--muted)' }}>
+                      {profile.daily_xp}/{dailyGoal} XP hoy
+                    </span>
+                  </div>
+                </div>
+
+                <div className="ring-card">
+                  <div className="ring-svg-wrap">
+                    <svg className="ring-svg" viewBox="0 0 62 62">
+                      <circle className="ring-track" cx="31" cy="31" r="24" />
+                      <circle
+                        className="ring-fill amber"
+                        cx="31"
+                        cy="31"
+                        r="24"
+                        strokeDasharray={151}
+                        strokeDashoffset={
+                          151 -
+                          (151 *
+                            Math.min(
+                              100,
+                              labScenarios.length > 0
+                                ? Math.round((profile.completed_missions.length / labScenarios.length) * 100)
+                                : 0
+                            )) /
+                            100
+                        }
+                      />
+                    </svg>
+                    <span className="ring-value">
+                      {labScenarios.length > 0
                         ? Math.round((profile.completed_missions.length / labScenarios.length) * 100)
-                        : 0
-                    )) /
-                    100
-                }
-              />
-            </svg>
-            <span className="ring-value">
-              {labScenarios.length > 0
-                ? Math.round((profile.completed_missions.length / labScenarios.length) * 100)
-                : 0}
-              %
-            </span>
-          </div>
-          <div>
-            <strong style={{ display: 'block', fontSize: '14px' }}>Laboratorios</strong>
-            <span style={{ fontSize: '12px', color: 'var(--muted)' }}>
-              {profile.completed_missions.length}/{labScenarios.length} casos resueltos
-            </span>
-          </div>
-        </div>
-      </div>
+                        : 0}
+                      %
+                    </span>
+                  </div>
+                  <div>
+                    <strong style={{ display: 'block', fontSize: '14px' }}>Laboratorios</strong>
+                    <span style={{ fontSize: '12px', color: 'var(--muted)' }}>
+                      {profile.completed_missions.length}/{labScenarios.length} casos resueltos
+                    </span>
+                  </div>
+                </div>
+              </div>
+
               <div className="dashboard-grid">
                 <div className="panel">
                   <div className="panel-heading">
@@ -1803,71 +1727,70 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
                 </div>
               </div>
 
-             {(() => {
-            const nextMod = filteredModules.find((mod) =>
-              mod.lessons.some((_, idx) => !profile.completed_lessons.includes(`${mod.id}-${idx}`))
-            )
-            const nextIdx = nextMod
-              ? nextMod.lessons.findIndex(
-                  (_, idx) => !profile.completed_lessons.includes(`${nextMod.id}-${idx}`)
+              {(() => {
+                const nextMod = filteredModules.find((mod) =>
+                  mod.lessons.some((_, idx) => !profile.completed_lessons.includes(`${mod.id}-${idx}`))
                 )
-              : -1
-            const nextLesson = nextMod && nextIdx !== -1 ? nextMod.lessons[nextIdx] : null
-            const nextTitle =
-              typeof nextLesson === 'object' && nextLesson !== null && 'title' in nextLesson
-                ? String((nextLesson as { title: string }).title)
-                : `Lección ${nextIdx + 1}`
+                const nextIdx = nextMod
+                  ? nextMod.lessons.findIndex(
+                      (_, idx) => !profile.completed_lessons.includes(`${nextMod.id}-${idx}`)
+                    )
+                  : -1
+                const nextLesson = nextMod && nextIdx !== -1 ? nextMod.lessons[nextIdx] : null
+                const nextTitle =
+                  typeof nextLesson === 'object' && nextLesson !== null && 'title' in nextLesson
+                    ? String((nextLesson as { title: string }).title)
+                    : `Lección ${nextIdx + 1}`
 
-            return (
-              <div
-                className="panel"
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '16px',
-                  borderLeft: '4px solid var(--t-accent)',
-                }}
-              >
-                <div>
-                  <span className="eyebrow">
-                    {nextMod ? `SIGUIENTE MISIÓN · MÓDULO ${nextMod.number}` : 'RUTA COMPLETADA'}
-                  </span>
-                  <h2 style={{ margin: '4px 0' }}>
-                    {nextMod ? nextTitle : '¡Has completado toda la Academia!'}
-                  </h2>
-                  <p style={{ margin: 0, fontSize: '13px', color: 'var(--t-muted)' }}>
-                    {nextMod
-                      ? `Continúa tu entrenamiento en "${nextMod.title}" para desbloquear el siguiente nodo.`
-                      : 'Entra al Radar Infinito para mantener tu racha contra amenazas contrarreloj.'}
-                  </p>
-                </div>
+                return (
+                  <div
+                    className="panel"
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '16px',
+                      borderLeft: '4px solid var(--t-accent)',
+                    }}
+                  >
+                    <div>
+                      <span className="eyebrow">
+                        {nextMod ? `SIGUIENTE MISIÓN · MÓDULO ${nextMod.number}` : 'RUTA COMPLETADA'}
+                      </span>
+                      <h2 style={{ margin: '4px 0' }}>
+                        {nextMod ? nextTitle : '¡Has completado toda la Academia!'}
+                      </h2>
+                      <p style={{ margin: 0, fontSize: '13px', color: 'var(--t-muted)' }}>
+                        {nextMod
+                          ? `Continúa tu entrenamiento en "${nextMod.title}" para desbloquear el siguiente nodo.`
+                          : 'Entra al Radar Infinito para mantener tu racha contra amenazas contrarreloj.'}
+                      </p>
+                    </div>
 
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={() => changePage('academia')}
-                  >
-                    Ver mapa completo
-                  </button>
-                  <button
-                    type="button"
-                    className="primary-button"
-                    onClick={() => (nextMod ? openModule(nextMod) : changePage('radar'))}
-                  >
-                    {nextMod
-                      ? completedCount === 0
-                        ? 'Empezar Lección 1 →'
-                        : 'Continuar Lección →'
-                      : 'Ir al Radar →'}
-                  </button>
-                </div>
-              </div>
-            )
-          })()}
-         
+                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => changePage('academia')}
+                      >
+                        Ver mapa completo
+                      </button>
+                      <button
+                        type="button"
+                        className="primary-button"
+                        onClick={() => (nextMod ? openModule(nextMod) : changePage('radar'))}
+                      >
+                        {nextMod
+                          ? completedCount === 0
+                            ? 'Empezar Lección 1 →'
+                            : 'Continuar Lección →'
+                          : 'Ir al Radar →'}
+                      </button>
+                    </div>
+                  </div>
+                )
+              })()}
             </>
           )}
 
@@ -1892,119 +1815,121 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
                   onChange={event => setSearch(event.target.value)}
                 />
               </div>
-<div className="workspace-with-rail">
-            <div>{renderModuleCards()}</div>
 
-            <aside className="right-rail">
-              <div className="rail-card">
-                <div className="rail-card-header">
-                  <span>Nivel {level}</span>
-                  <span className="mono-stat" style={{ color: 'var(--t-muted)', fontSize: '12px' }}>
-                    Faltan {300 - levelXP} XP
-                  </span>
-                </div>
-                <div className="rail-progress-bar">
-                  <div
-                    className="rail-progress-fill"
-                    style={{ width: `${Math.min(100, (levelXP / 300) * 100)}%` }}
-                  />
-                </div>
-              </div>
+              <div className="workspace-with-rail">
+                <div>{renderModuleCards()}</div>
 
-              <div className="rail-card">
-                <div className="rail-card-header">
-                  <span>Desafío rápido</span>
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() => changePage('radar')}
-                  >
-                    Jugar →
-                  </button>
-                </div>
-                <p style={{ fontSize: '12px', color: 'var(--t-muted)', margin: 0 }}>
-                  Identifica amenazas reales contrarreloj en el Radar Infinito y multiplica tu combo.
-                </p>
-              </div>
-
-              <div className="rail-card">
-                <div className="rail-card-header">
-                  <span>Liga COAR</span>
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() => changePage('ranking')}
-                  >
-                    Ver
-                  </button>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      borderRadius: '12px',
-                      background: 'rgba(245, 158, 11, 0.14)',
-                      border: '1px solid rgba(245, 158, 11, 0.35)',
-                      display: 'grid',
-                      placeItems: 'center',
-                      fontSize: '18px',
-                    }}
-                  >
-                    🛡️
-                  </div>
-                  <div>
-                    <strong style={{ display: 'block', fontSize: '13px' }}>
-                      División Activa
-                    </strong>
-                    <span style={{ fontSize: '11px', color: 'var(--t-muted)' }}>
-                      Compite por los primeros puestos con tu XP
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {(() => {
-                const nextMod = filteredModules.find((mod) =>
-                  mod.lessons.some((_, idx) => !profile.completed_lessons.includes(`${mod.id}-${idx}`))
-                )
-                const nextIdx = nextMod
-                  ? nextMod.lessons.findIndex(
-                      (_, idx) => !profile.completed_lessons.includes(`${nextMod.id}-${idx}`)
-                    )
-                  : -1
-                const nextLesson = nextMod && nextIdx !== -1 ? nextMod.lessons[nextIdx] : null
-                const nextTitle =
-                  typeof nextLesson === 'object' && nextLesson !== null && 'title' in nextLesson
-                    ? String((nextLesson as { title: string }).title)
-                    : `Lección ${nextIdx + 1}`
-
-                return (
+                <aside className="right-rail">
                   <div className="rail-card">
                     <div className="rail-card-header">
-                      <span>Siguiente paso</span>
+                      <span>Nivel {level}</span>
+                      <span className="mono-stat" style={{ color: 'var(--t-muted)', fontSize: '12px' }}>
+                        Faltan {300 - levelXP} XP
+                      </span>
+                    </div>
+                    <div className="rail-progress-bar">
+                      <div
+                        className="rail-progress-fill"
+                        style={{ width: `${Math.min(100, (levelXP / 300) * 100)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="rail-card">
+                    <div className="rail-card-header">
+                      <span>Desafío rápido</span>
                       <button
                         type="button"
                         className="text-button"
-                        onClick={() => (nextMod ? openModule(nextMod) : changePage('radar'))}
+                        onClick={() => changePage('radar')}
                       >
-                        {nextMod
-                          ? completedCount === 0
-                            ? 'Empezar Lección 1 →'
-                            : 'Continuar Lección →'
-                          : 'Abrir Radar →'}
+                        Jugar →
                       </button>
                     </div>
                     <p style={{ fontSize: '12px', color: 'var(--t-muted)', margin: 0 }}>
-                      {nextMod
-                        ? `Reto pendiente: "${nextTitle}" (Módulo ${nextMod.number}).`
-                        : '¡Completaste todos los módulos! Pon a prueba tus reflejos en el Radar Infinito.'}
+                      Identifica amenazas reales contrarreloj en el Radar Infinito y multiplica tu combo.
                     </p>
                   </div>
-                )
-              })()}
-            </aside>
-          </div>            </>
+
+                  <div className="rail-card">
+                    <div className="rail-card-header">
+                      <span>Liga COAR</span>
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() => changePage('ranking')}
+                      >
+                        Ver
+                      </button>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <div
+                        style={{
+                          width: '40px',
+                          height: '40px',
+                          borderRadius: '12px',
+                          background: 'rgba(245, 158, 11, 0.14)',
+                          border: '1px solid rgba(245, 158, 11, 0.35)',
+                          display: 'grid',
+                          placeItems: 'center',
+                          fontSize: '18px',
+                        }}
+                      >
+                        🛡️
+                      </div>
+                      <div>
+                        <strong style={{ display: 'block', fontSize: '13px' }}>
+                          División Activa
+                        </strong>
+                        <span style={{ fontSize: '11px', color: 'var(--t-muted)' }}>
+                          Compite por los primeros puestos con tu XP
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {(() => {
+                    const nextMod = filteredModules.find((mod) =>
+                      mod.lessons.some((_, idx) => !profile.completed_lessons.includes(`${mod.id}-${idx}`))
+                    )
+                    const nextIdx = nextMod
+                      ? nextMod.lessons.findIndex(
+                          (_, idx) => !profile.completed_lessons.includes(`${nextMod.id}-${idx}`)
+                        )
+                      : -1
+                    const nextLesson = nextMod && nextIdx !== -1 ? nextMod.lessons[nextIdx] : null
+                    const nextTitle =
+                      typeof nextLesson === 'object' && nextLesson !== null && 'title' in nextLesson
+                        ? String((nextLesson as { title: string }).title)
+                        : `Lección ${nextIdx + 1}`
+
+                    return (
+                      <div className="rail-card">
+                        <div className="rail-card-header">
+                          <span>Siguiente paso</span>
+                          <button
+                            type="button"
+                            className="text-button"
+                            onClick={() => (nextMod ? openModule(nextMod) : changePage('radar'))}
+                          >
+                            {nextMod
+                              ? completedCount === 0
+                                ? 'Empezar Lección 1 →'
+                                : 'Continuar Lección →'
+                              : 'Abrir Radar →'}
+                          </button>
+                        </div>
+                        <p style={{ fontSize: '12px', color: 'var(--t-muted)', margin: 0 }}>
+                          {nextMod
+                            ? `Reto pendiente: "${nextTitle}" (Módulo ${nextMod.number}).`
+                            : '¡Completaste todos los módulos! Pon a prueba tus reflejos en el Radar Infinito.'}
+                        </p>
+                      </div>
+                    )
+                  })()}
+                </aside>
+              </div>
+            </>
           )}
 
           {active === 'radar' && (
@@ -2044,10 +1969,9 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
               ) : (
                 <div className="panel radar-game-panel">
                   <div className="radar-hud">
-                    <span className="eyebrow">
-                      {radarPool[radarOrder[radarIndex % radarOrder.length]].category}
-                    </span>
+                    <span className="eyebrow">{radarCase?.category}</span>
                     <div className="radar-hud-metrics">
+                      <Mascot mood={radarTimer <= 5 ? 'alerta' : 'pensando'} size={52} />
                       <span className="combo-badge">🔥 Racha: {radarSessionStreak}</span>
                       <span className="xp-badge">✦ +{radarSessionScore} XP</span>
                       <span className={`timer-badge ${radarTimer <= 5 ? 'urgent' : ''}`}>
@@ -2065,11 +1989,14 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
 
                   <div className="email-window">
                     <div className="email-top">
-                      <span>ORIGEN: {radarPool[radarOrder[radarIndex % radarOrder.length]].source}</span>
+                      <span>ORIGEN: {radarCase?.source}</span>
                       <span className="email-tag">INCIDENTE EN VIVO</span>
                     </div>
                     <div className="email-content">
-                      <h3>{radarPool[radarOrder[radarIndex % radarOrder.length]].message}</h3>
+                      <h3>{radarCase?.message}</h3>
+                      <small style={{ display: 'block', marginTop: 10, opacity: 0.65, fontSize: 11 }}>
+                        Los dominios y teléfonos del juego son ficticios.
+                      </small>
                     </div>
                   </div>
 
@@ -2115,6 +2042,7 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
               )}
             </>
           )}
+
           {active === 'laboratorios' && (
             <>
               <div className="page-banner">
@@ -2267,24 +2195,24 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
               </div>
             </>
           )}
+
           {active === 'configuracion' && (
-  <SettingsPanel
-    profile={profile}
-    userEmail={session.user.email ?? ''}
-    onProfileUpdated={(updated) => {
-      setProfile((prev) => (prev ? { ...prev, ...updated } : prev))
-      void fetchLeaderboard()
-    }}
-    onNotify={(msg) => showToast(msg)}
-  />
-)}
+            <SettingsPanel
+              profile={profile}
+              userEmail={session.user.email ?? ''}
+              onProfileUpdated={(updated) => {
+                setProfile((prev) => (prev ? { ...prev, ...updated } : prev))
+                void fetchLeaderboard()
+              }}
+              onNotify={(msg) => showToast(msg)}
+            />
+          )}
 
           {active === 'progreso' && (
             <>
               <div className="page-banner">
                 <span className="eyebrow">EXPEDIENTE EN LA NUBE</span>
                 <h1>Mi progreso</h1>
-            
                 <p>Tus logros, medallas y rachas se sincronizan automáticamente con tu cuenta.</p>
               </div>
 
@@ -2383,6 +2311,7 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
 
                 {lessonStep === 'read' ? (
                   <div className="lesson-content">
+                    <Mascot mood="pensando" size={88} />
                     <span className="eyebrow">PASO 1 DE 2 · BRIEFING</span>
                     <h3>{selectedModule.lessons[lessonIndex].title}</h3>
                     <p>{selectedModule.lessons[lessonIndex].summary}</p>
@@ -2424,7 +2353,7 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
 
                     {lessonFeedback && (
                       <div className={`feedback-box ${lessonFeedback.ok ? '' : 'feedback-warning'}`}>
-                        <span className="feedback-icon">{lessonFeedback.ok ? '✓' : '!'}</span>
+                        <Mascot mood={lessonFeedback.ok ? 'celebrando' : 'triste'} size={76} />
                         <div>
                           <h3>{lessonFeedback.ok ? '¡Reto superado!' : 'Intenta de nuevo'}</h3>
                           <p>{lessonFeedback.text}</p>
@@ -2475,6 +2404,7 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
                   <span className="eyebrow">SISTEMA DE DEFENSA · RECARGA</span>
                   <button className="close-button" onClick={() => setRecoveryOpen(false)}>×</button>
                 </div>
+                <Mascot mood="triste" size={92} />
                 <h2>Recarga tus 3 vidas ❤️</h2>
                 <p className="modal-subtitle">
                   Responde correctamente este reto rápido para restaurar tus escudos al 100%.
@@ -2501,7 +2431,7 @@ const handleRadarAnswer = (userSaysSafe: boolean | null) => {
                   disabled={recoveryChoice === null}
                   onClick={submitRecovery}
                 >
-                  Restaurar vidas xd ❤️❤️❤️
+                  Restaurar vidas ❤️❤️❤️
                 </button>
               </div>
             </div>
