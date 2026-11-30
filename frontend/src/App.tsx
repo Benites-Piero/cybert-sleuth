@@ -7,6 +7,7 @@ import { Logo } from './components/Logo'
 import { Mascot } from './components/Mascot'
 import { createRadarEngine, difficultyFor, type RadarCase } from './data/radarEngine'
 import { DailyDuelModal, parseDuelFromUrl, type DuelChallenge } from './components/DailyDuelModal'
+import { FoxCoach } from './components/FoxCoach'
 
 const radarEngine = createRadarEngine()
 type Page = 'inicio' | 'academia' | 'radar' | 'laboratorios' | 'ranking' | 'progreso' | 'configuracion'
@@ -2508,7 +2509,8 @@ useEffect(() => {
                   : prev
               )
             }}
-          />
+          /><FoxCoach activePage={active} username={profile.username} />
+
         </>
       )}
     </div>
