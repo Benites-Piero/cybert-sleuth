@@ -6,6 +6,7 @@ import { SettingsPanel } from './SettingsPanel'
 import { Logo } from './components/Logo'
 import { Mascot } from './components/Mascot'
 import { createRadarEngine, difficultyFor, type RadarCase } from './data/radarEngine'
+import { DailyDuelModal, parseDuelFromUrl, type DuelChallenge } from './components/DailyDuelModal'
 
 const radarEngine = createRadarEngine()
 type Page = 'inicio' | 'academia' | 'radar' | 'laboratorios' | 'ranking' | 'progreso' | 'configuracion'
@@ -546,7 +547,6 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true)
   const [profile, setProfile] = useState<ProfileRow | null>(null)
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([])
-
   // Formulario de Login / Registro real en Supabase
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login')
   const [emailInput, setEmailInput] = useState('')
@@ -563,7 +563,16 @@ function App() {
   const [combo, setCombo] = useState(1)
   const [shakeScreen, setShakeScreen] = useState(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+const [dailyDuelOpen, setDailyDuelOpen] = useState(false)
+const [incomingDuel, setIncomingDuel] = useState<DuelChallenge | null>(null)
 
+useEffect(() => {
+  const duel = parseDuelFromUrl()
+  if (duel) {
+    setIncomingDuel(duel)
+    setDailyDuelOpen(true)
+  }
+}, [])
   // Modal de Lección Interactiva
   const [selectedModule, setSelectedModule] = useState<Module | null>(null)
   const [lessonIndex, setLessonIndex] = useState(0)
@@ -2442,7 +2451,50 @@ function App() {
             <span>PLATAFORMA INTERACTIVA DE CIBERSEGURIDAD · {profile.institution}</span>
           </footer>
         </section>
-      </main>
+      </main> {profile && (
+        <>
+          <button
+            type="button"
+            onClick={() => setDailyDuelOpen(true)}
+            style={{
+              position: 'fixed',
+              bottom: 20,
+              right: 20,
+              zIndex: 900,
+              background: 'linear-gradient(135deg, #f59e0b, #ea580c)',
+              color: '#fff',
+              border: 'none',
+              borderRadius: 999,
+              padding: '12px 18px',
+              fontWeight: 800,
+              cursor: 'pointer',
+              boxShadow: '0 10px 25px rgba(234, 88, 12, 0.4)',
+            }}
+          >
+            ⚔️ Reto del Día / PvP
+          </button>
+
+          <DailyDuelModal
+            isOpen={dailyDuelOpen}
+            onClose={() => setDailyDuelOpen(false)}
+            userId={profile.id}
+            username={profile.username}
+            initialDuel={incomingDuel}
+            playSound={playSound}
+            onRewardXp={(xpEarned) => {
+              setProfile((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      xp: prev.xp + xpEarned,
+                      daily_xp: prev.daily_xp + xpEarned,
+                    }
+                  : prev
+              )
+            }}
+          />
+        </>
+      )}
     </div>
   )
 }
