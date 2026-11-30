@@ -70,6 +70,7 @@ export function DailyDuelModal({
   const [matchType, setMatchType] = useState<'daily' | 'duel'>('daily')
   const [activeSeed, setActiveSeed] = useState<string>(getTodaySeed())
   const [activeDuel, setActiveDuel] = useState<DuelChallenge | null>(initialDuel ?? null)
+  const [showGuide, setShowGuide] = useState(false)
 
   const [deck, setDeck] = useState<RadarCase[]>([])
   const [index, setIndex] = useState(0)
@@ -110,7 +111,7 @@ export function DailyDuelModal({
 
     if (data) {
       setLeaderboard(data)
-      setAlreadyPlayedDaily(data.some(row => row.username === username))
+      setAlreadyPlayedDaily(data.some((row) => row.username === username))
     }
   }
 
@@ -121,7 +122,7 @@ export function DailyDuelModal({
       return
     }
     const timer = setInterval(() => {
-      setTimeLeft(t => t - 1)
+      setTimeLeft((t) => t - 1)
     }, 1000)
     return () => clearInterval(timer)
   }, [mode, timeLeft, lastFeedback, score])
@@ -150,7 +151,7 @@ export function DailyDuelModal({
 
     if (correct) {
       playSound('success')
-      setHits(h => h + 1)
+      setHits((h) => h + 1)
       setScore(nextScore)
     } else {
       playSound('error')
@@ -158,7 +159,9 @@ export function DailyDuelModal({
 
     setLastFeedback({
       ok: correct,
-      text: correct ? `¡Correcto! ${current.explanation}` : `Fallaste. ${current.explanation}`,
+      text: correct
+        ? `Análisis correcto: ${current.explanation}`
+        : `Alerta pasada por alto: ${current.explanation}`,
     })
 
     setTimeout(() => {
@@ -167,9 +170,9 @@ export function DailyDuelModal({
         const elapsed = Math.max(1, 60 - timeLeft)
         finishMatch(nextScore, elapsed)
       } else {
-        setIndex(i => i + 1)
+        setIndex((i) => i + 1)
       }
-    }, 1350)
+    }, 1450)
   }
 
   const finishMatch = async (finalScore: number, elapsedSeconds: number) => {
@@ -213,8 +216,8 @@ export function DailyDuelModal({
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(6, 10, 20, 0.82)',
-        backdropFilter: 'blur(6px)',
+        background: 'rgba(6, 10, 18, 0.86)',
+        backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -225,134 +228,276 @@ export function DailyDuelModal({
       <div
         style={{
           width: '100%',
-          maxWidth: 640,
-          background: '#111827',
-          border: '1px solid rgba(255,255,255,0.12)',
-          borderRadius: 18,
-          padding: 24,
-          color: '#f8fafc',
-          boxShadow: '0 24px 60px rgba(0,0,0,0.6)',
+          maxWidth: 680,
+          maxHeight: '90vh',
+          overflowY: 'auto',
+          background: '#0d1422',
+          border: '1px solid rgba(148, 163, 184, 0.14)',
+          borderRadius: 16,
+          padding: 28,
+          color: '#f1f5f9',
+          boxShadow: '0 25px 60px rgba(0, 0, 0, 0.7)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        {/* Encabezado Ejecutivo */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            borderBottom: '1px solid rgba(148, 163, 184, 0.1)',
+            paddingBottom: 16,
+            marginBottom: 20,
+          }}
+        >
           <div>
-            <span style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: 1.2, color: '#38bdf8', fontWeight: 700 }}>
-              {matchType === 'daily' ? '🔥 Reto Diario Global' : '⚔️ Duelo PvP Asíncrono'}
-            </span>
-            <h2 style={{ margin: '4px 0 0', fontSize: 20 }}>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                fontSize: 11,
+                textTransform: 'uppercase',
+                letterSpacing: '0.1em',
+                color: '#10b981',
+                fontWeight: 700,
+              }}
+            >
+              <span>●</span>
+              <span>
+                {mode === 'lobby'
+                  ? 'Centro de Operaciones Competitivas'
+                  : matchType === 'daily'
+                    ? 'Evaluación Diaria Global'
+                    : 'Simulación Duelo 1v1'}
+              </span>
+            </div>
+            <h2 style={{ margin: '6px 0 0', fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>
               {mode === 'lobby' && 'Arena de Detectives'}
-              {mode === 'playing' && `Caso ${index + 1} de ${deck.length}`}
-              {mode === 'summary' && 'Resultado de la Misión'}
+              {mode === 'playing' && `Expediente ${index + 1} de ${deck.length}`}
+              {mode === 'summary' && 'Informe de Rendimiento'}
             </h2>
           </div>
-          <button
-            onClick={onClose}
-            style={{
-              background: 'rgba(255,255,255,0.08)',
-              border: 'none',
-              color: '#cbd5e1',
-              borderRadius: 10,
-              padding: '6px 12px',
-              cursor: 'pointer',
-              fontWeight: 700,
-            }}
-          >
-            ✕
-          </button>
+
+          <div style={{ display: 'flex', gap: 8 }}>
+            {mode === 'lobby' && (
+              <button
+                type="button"
+                onClick={() => setShowGuide((v) => !v)}
+                style={{
+                  background: showGuide ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.04)',
+                  border: '1px solid rgba(16, 185, 129, 0.35)',
+                  color: '#34d399',
+                  borderRadius: 8,
+                  padding: '6px 12px',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {showGuide ? 'Ocultar guía' : '¿Cómo funciona?'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              style={{
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(148, 163, 184, 0.15)',
+                color: '#94a3b8',
+                borderRadius: 8,
+                padding: '6px 11px',
+                cursor: 'pointer',
+                fontWeight: 700,
+              }}
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
+        {/* Guía desplegable para novatos */}
+        {mode === 'lobby' && showGuide && (
+          <div
+            style={{
+              background: 'rgba(15, 23, 42, 0.9)',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+              borderRadius: 12,
+              padding: 16,
+              marginBottom: 20,
+              fontSize: 13,
+              lineHeight: 1.55,
+              color: '#cbd5e1',
+            }}
+          >
+            <div style={{ fontWeight: 700, color: '#38bdf8', marginBottom: 8 }}>
+              📘 Guía rápida para nuevos agentes
+            </div>
+            <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 6 }}>
+              <li>
+                <strong>Objetivo:</strong> Analiza 10 mensajes reales (SMS, correos, enlaces o permisos) en menos de{' '}
+                <strong>60 segundos</strong> y decide si son legítimos o un intento de ataque.
+              </li>
+              <li>
+                <strong>Puntuación y desempate:</strong> Cada acierto suma <strong>100 pts</strong> (máximo 1,000 pts). Si dos agentes empatan en puntos, gana quien termine en <strong>menos segundos</strong>.
+              </li>
+              <li>
+                <strong>Reto Diario vs. Duelo PvP:</strong> En el <em>Reto Diario</em> todos juegan los mismos 10 casos del día (solo cuenta tu primer intento para el podio). En <em>Duelo PvP</em> creas un enlace único para retar a un amigo con exactamente tus mismos casos.
+              </li>
+            </ul>
+          </div>
+        )}
+
+        {/* LOBBY PRINCIPAL */}
         {mode === 'lobby' && (
-          <div style={{ display: 'grid', gap: 16 }}>
+          <div style={{ display: 'grid', gap: 18 }}>
             {activeDuel && (
               <div
                 style={{
-                  background: 'rgba(245, 158, 11, 0.14)',
-                  border: '1px solid rgba(245, 158, 11, 0.45)',
+                  background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.08))',
+                  border: '1px solid rgba(16, 185, 129, 0.4)',
                   borderRadius: 12,
-                  padding: 14,
+                  padding: 16,
                 }}
               >
-                <div style={{ fontWeight: 700, color: '#fbbf24', marginBottom: 4 }}>
-                  ⚔️ ¡{activeDuel.challengerName} te ha retado a un duelo!
+                <div style={{ fontSize: 12, fontWeight: 700, color: '#34d399', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  Desafío Directo Recibido
                 </div>
-                <div style={{ fontSize: 14, color: '#fde68a', marginBottom: 10 }}>
-                  Marca a superar: <strong>{activeDuel.targetScore} pts</strong> en{' '}
-                  <strong>{activeDuel.targetTime}s</strong> con los mismos 10 casos.
+                <div style={{ fontSize: 16, fontWeight: 700, marginTop: 4 }}>
+                  {activeDuel.challengerName} te reta a superar {activeDuel.targetScore} pts en {activeDuel.targetTime}s
                 </div>
+                <p style={{ margin: '6px 0 12px', fontSize: 13, color: '#94a3b8' }}>
+                  Recibirás exactamente la misma secuencia de 10 casos bajo igualdad de condiciones.
+                </p>
                 <button
+                  type="button"
                   onClick={() => startMatch('duel', activeDuel.seed)}
                   style={{
-                    background: '#f59e0b',
-                    color: '#0f172a',
+                    background: '#10b981',
+                    color: '#042f2e',
                     border: 'none',
-                    borderRadius: 10,
+                    borderRadius: 8,
                     padding: '10px 16px',
                     fontWeight: 800,
+                    fontSize: 13,
                     cursor: 'pointer',
                     width: '100%',
                   }}
                 >
-                  Aceptar Duelo Ahora
+                  Aceptar Desafío y Comenzar
                 </button>
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              <div style={{ background: 'rgba(255,255,255,0.04)', padding: 14, borderRadius: 12, border: '1px solid rgba(255,255,255,0.08)' }}>
-                <h3 style={{ margin: '0 0 6px', fontSize: 16 }}>📅 Reto del Día</h3>
-                <p style={{ margin: '0 0 12px', fontSize: 13, color: '#94a3b8' }}>
-                  10 casos idénticos para todos hoy. 60 segundos. Entra al podio diario.
-                </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
+              {/* Tarjeta Reto del Día */}
+              <div
+                style={{
+                  background: '#131c2e',
+                  padding: 18,
+                  borderRadius: 12,
+                  border: '1px solid rgba(148, 163, 184, 0.12)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: '#10b981', background: 'rgba(16, 185, 129, 0.12)', padding: '3px 8px', borderRadius: 6 }}>
+                      RANKING GLOBAL
+                    </span>
+                    <span style={{ fontSize: 12, color: '#64748b' }}>10 casos · 60s</span>
+                  </div>
+                  <h3 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 700 }}>Reto Diario Oficial</h3>
+                  <p style={{ margin: '0 0 14px', fontSize: 13, color: '#94a3b8', lineHeight: 1.5 }}>
+                    Todos los jugadores enfrentan los mismos 10 expedientes hoy. Tu primer resultado registra tu posición en el podio diario.
+                  </p>
+                </div>
                 <button
+                  type="button"
                   onClick={() => startMatch('daily')}
                   style={{
                     width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: 10,
+                    padding: '10px 14px',
+                    borderRadius: 8,
                     border: 'none',
-                    background: '#0ea5e9',
-                    color: '#082f49',
-                    fontWeight: 800,
+                    background: '#10b981',
+                    color: '#042f2e',
+                    fontWeight: 700,
+                    fontSize: 13,
                     cursor: 'pointer',
                   }}
                 >
-                  {alreadyPlayedDaily ? 'Jugar práctica diaria' : 'Jugar Reto Oficial'}
+                  {alreadyPlayedDaily ? 'Jugar modo práctica' : 'Iniciar Reto Diario'}
                 </button>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.04)', padding: 14, borderRadius: 12, border: '1px solid rgba(255,255,255,0.08)' }}>
-                <h3 style={{ margin: '0 0 6px', fontSize: 16 }}>⚔️ Crear Duelo PvP</h3>
-                <p style={{ margin: '0 0 12px', fontSize: 13, color: '#94a3b8' }}>
-                  Juega 10 casos contrarreloj y envía tu link por WhatsApp para que te superen.
-                </p>
+              {/* Tarjeta Duelo PvP */}
+              <div
+                style={{
+                  background: '#131c2e',
+                  padding: 18,
+                  borderRadius: 12,
+                  border: '1px solid rgba(148, 163, 184, 0.12)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: '#38bdf8', background: 'rgba(56, 189, 248, 0.12)', padding: '3px 8px', borderRadius: 6 }}>
+                      1 VS 1 ASÍNCRONO
+                    </span>
+                    <span style={{ fontSize: 12, color: '#64748b' }}>Semilla compartida</span>
+                  </div>
+                  <h3 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 700 }}>Crear Duelo PvP</h3>
+                  <p style={{ margin: '0 0 14px', fontSize: 13, color: '#94a3b8', lineHeight: 1.5 }}>
+                    Completa una ronda contrarreloj y genera un enlace de reto para enviarlo por WhatsApp o Discord y medir quién es más rápido.
+                  </p>
+                </div>
                 <button
+                  type="button"
                   onClick={() => {
                     setActiveDuel(null)
                     startMatch('duel', createDuelSeed())
                   }}
                   style={{
                     width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: 10,
-                    border: '1px solid #38bdf8',
-                    background: 'transparent',
+                    padding: '10px 14px',
+                    borderRadius: 8,
+                    border: '1px solid rgba(56, 189, 248, 0.45)',
+                    background: 'rgba(56, 189, 248, 0.08)',
                     color: '#38bdf8',
-                    fontWeight: 800,
+                    fontWeight: 700,
+                    fontSize: 13,
                     cursor: 'pointer',
                   }}
                 >
-                  Iniciar Nueva Partida PvP
+                  Generar Partida PvP
                 </button>
               </div>
             </div>
 
-            <div style={{ background: 'rgba(255,255,255,0.03)', padding: 14, borderRadius: 12 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8, color: '#cbd5e1' }}>
-                🏆 Podio de Hoy ({todayDateStr})
+            {/* Podio Diario */}
+            <div
+              style={{
+                background: '#131c2e',
+                padding: 16,
+                borderRadius: 12,
+                border: '1px solid rgba(148, 163, 184, 0.1)',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#94a3b8' }}>
+                  Clasificación del Día ({todayDateStr})
+                </span>
+                <span style={{ fontSize: 11, color: '#64748b' }}>Top 10</span>
               </div>
               {leaderboard.length === 0 ? (
-                <div style={{ fontSize: 13, color: '#64748b' }}>
-                  Aún nadie registra puntaje hoy. ¡Sé el primero en liderar el día!
+                <div style={{ fontSize: 13, color: '#64748b', padding: '8px 0' }}>
+                  Aún no hay registros hoy. Completa el Reto Diario para inaugurar la tabla.
                 </div>
               ) : (
                 <div style={{ display: 'grid', gap: 6 }}>
@@ -362,17 +507,22 @@ export function DailyDuelModal({
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
+                        alignItems: 'center',
                         fontSize: 13,
-                        padding: '6px 10px',
+                        padding: '8px 12px',
                         borderRadius: 8,
-                        background: idx === 0 ? 'rgba(250, 204, 21, 0.12)' : 'rgba(255,255,255,0.03)',
+                        background: idx === 0 ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 255, 255, 0.02)',
+                        border: idx === 0 ? '1px solid rgba(16, 185, 129, 0.25)' : '1px solid transparent',
                       }}
                     >
                       <span>
-                        <strong>#{idx + 1}</strong> {row.username}
+                        <strong style={{ color: idx === 0 ? '#34d399' : '#94a3b8', marginRight: 8 }}>
+                          #{idx + 1}
+                        </strong>
+                        {row.username}
                       </span>
-                      <span style={{ color: '#38bdf8', fontWeight: 700 }}>
-                        {row.score} pts · {row.time_seconds}s
+                      <span style={{ color: '#e2e8f0', fontWeight: 600 }}>
+                        {row.score} pts <span style={{ color: '#64748b', margin: '0 4px' }}>·</span> {row.time_seconds}s
                       </span>
                     </div>
                   ))}
@@ -382,38 +532,62 @@ export function DailyDuelModal({
           </div>
         )}
 
+        {/* PARTIDA EN CURSO */}
         {mode === 'playing' && currentCase && (
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12, fontSize: 14 }}>
-              <span>Puntos: <strong>{score}</strong></span>
-              <span style={{ color: timeLeft <= 12 ? '#f87171' : '#34d399', fontWeight: 800 }}>
-                ⏱ {timeLeft}s
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                background: '#131c2e',
+                padding: '10px 14px',
+                borderRadius: 10,
+                marginBottom: 14,
+                fontSize: 13,
+              }}
+            >
+              <span style={{ color: '#94a3b8' }}>
+                Puntuación: <strong style={{ color: '#f8fafc' }}>{score} pts</strong>
+              </span>
+              <span
+                style={{
+                  color: timeLeft <= 12 ? '#f87171' : '#10b981',
+                  fontWeight: 700,
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                Tiempo restante: {timeLeft}s
               </span>
             </div>
 
             <div
               style={{
-                background: '#1e293b',
-                borderRadius: 14,
-                padding: 16,
-                border: '1px solid rgba(255,255,255,0.1)',
+                background: '#131c2e',
+                borderRadius: 12,
+                padding: 20,
+                border: '1px solid rgba(148, 163, 184, 0.14)',
                 marginBottom: 16,
               }}
             >
-              <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 700, marginBottom: 4 }}>
+              <div style={{ fontSize: 11, color: '#38bdf8', fontWeight: 700, letterSpacing: '0.06em', marginBottom: 6 }}>
                 {currentCase.category} · {currentCase.source}
               </div>
-              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>{currentCase.message}</p>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: '#f1f5f9' }}>
+                {currentCase.message}
+              </p>
             </div>
 
             {lastFeedback ? (
               <div
                 style={{
                   padding: 14,
-                  borderRadius: 12,
-                  background: lastFeedback.ok ? 'rgba(16, 185, 129, 0.16)' : 'rgba(239, 68, 68, 0.16)',
-                  border: `1px solid ${lastFeedback.ok ? '#10b981' : '#ef4444'}`,
-                  fontSize: 14,
+                  borderRadius: 10,
+                  background: lastFeedback.ok ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                  border: `1px solid ${lastFeedback.ok ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)'}`,
+                  fontSize: 13,
+                  lineHeight: 1.5,
+                  color: '#e2e8f0',
                 }}
               >
                 {lastFeedback.text}
@@ -421,103 +595,118 @@ export function DailyDuelModal({
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <button
+                  type="button"
                   onClick={() => handleAnswer(true)}
                   style={{
-                    padding: 14,
-                    borderRadius: 12,
-                    border: 'none',
-                    background: '#10b981',
-                    color: '#022c22',
-                    fontWeight: 800,
-                    fontSize: 15,
+                    padding: '13px 16px',
+                    borderRadius: 10,
+                    border: '1px solid rgba(16, 185, 129, 0.4)',
+                    background: 'rgba(16, 185, 129, 0.14)',
+                    color: '#34d399',
+                    fontWeight: 700,
+                    fontSize: 14,
                     cursor: 'pointer',
                   }}
                 >
-                  🛡️ Es Seguro
+                  ✓ Comunicación Segura
                 </button>
                 <button
+                  type="button"
                   onClick={() => handleAnswer(false)}
                   style={{
-                    padding: 14,
-                    borderRadius: 12,
-                    border: 'none',
-                    background: '#ef4444',
-                    color: '#fff',
-                    fontWeight: 800,
-                    fontSize: 15,
+                    padding: '13px 16px',
+                    borderRadius: 10,
+                    border: '1px solid rgba(239, 68, 68, 0.4)',
+                    background: 'rgba(239, 68, 68, 0.14)',
+                    color: '#f87171',
+                    fontWeight: 700,
+                    fontSize: 14,
                     cursor: 'pointer',
                   }}
                 >
-                  🚨 Es Amenaza
+                  ⚠ Posible Amenaza
                 </button>
               </div>
             )}
           </div>
         )}
 
+        {/* RESUMEN FINAL */}
         {mode === 'summary' && (
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 42, marginBottom: 6 }}>
-              {activeDuel
-                ? score > activeDuel.targetScore ||
-                  (score === activeDuel.targetScore && elapsedFinal < activeDuel.targetTime)
-                  ? '🏆'
-                  : '💥'
-                : '🎯'}
+          <div style={{ textAlign: 'center', padding: '8px 0' }}>
+            <div
+              style={{
+                display: 'inline-block',
+                padding: '6px 12px',
+                borderRadius: 999,
+                background: 'rgba(16, 185, 129, 0.12)',
+                color: '#34d399',
+                fontSize: 12,
+                fontWeight: 700,
+                marginBottom: 10,
+              }}
+            >
+              MISIÓN COMPLETADA
             </div>
-            <h3 style={{ margin: '0 0 6px', fontSize: 22 }}>
-              {score} puntos ({hits}/10 aciertos)
+            <h3 style={{ margin: '0 0 6px', fontSize: 26, fontWeight: 800 }}>
+              {score} pts <span style={{ fontSize: 16, fontWeight: 500, color: '#94a3b8' }}>({hits}/10 aciertos)</span>
             </h3>
-            <p style={{ margin: '0 0 14px', color: '#94a3b8', fontSize: 14 }}>
-              Tiempo total: <strong>{elapsedFinal}s</strong> · +{Math.max(15, Math.round(score / 10))} XP ganados
-              {saving ? ' · Guardando récord...' : ''}
+            <p style={{ margin: '0 0 18px', color: '#94a3b8', fontSize: 14 }}>
+              Tiempo empleado: <strong style={{ color: '#e2e8f0' }}>{elapsedFinal}s</strong> · Recompensa:{' '}
+              <strong style={{ color: '#10b981' }}>+{Math.max(15, Math.round(score / 10))} XP</strong>
+              {saving ? ' · Sincronizando...' : ''}
             </p>
 
             {activeDuel && (
               <div
                 style={{
-                  marginBottom: 14,
-                  padding: 12,
-                  borderRadius: 12,
-                  background: 'rgba(255,255,255,0.05)',
+                  marginBottom: 18,
+                  padding: 14,
+                  borderRadius: 10,
+                  background: '#131c2e',
+                  border: '1px solid rgba(148, 163, 184, 0.14)',
                   fontSize: 14,
                 }}
               >
                 {score > activeDuel.targetScore ||
                 (score === activeDuel.targetScore && elapsedFinal < activeDuel.targetTime)
-                  ? `¡Le ganaste a ${activeDuel.challengerName}! (${activeDuel.targetScore} pts en ${activeDuel.targetTime}s)`
-                  : `No superaste la marca de ${activeDuel.challengerName} (${activeDuel.targetScore} pts en ${activeDuel.targetTime}s).`}
+                  ? `Victoria: superaste la marca de ${activeDuel.challengerName} (${activeDuel.targetScore} pts en ${activeDuel.targetTime}s).`
+                  : `Resultado: no superaste la marca de ${activeDuel.challengerName} (${activeDuel.targetScore} pts en ${activeDuel.targetTime}s).`}
               </div>
             )}
 
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
               <button
+                type="button"
                 onClick={handleCopyDuelLink}
                 style={{
-                  padding: '10px 16px',
-                  borderRadius: 10,
+                  padding: '10px 18px',
+                  borderRadius: 8,
                   border: 'none',
-                  background: '#f59e0b',
-                  color: '#0f172a',
-                  fontWeight: 800,
+                  background: '#10b981',
+                  color: '#042f2e',
+                  fontWeight: 700,
+                  fontSize: 13,
                   cursor: 'pointer',
                 }}
               >
-                {copiedLink ? '✅ ¡Enlace de duelo copiado!' : '🔗 Copiar enlace para retar amigo'}
+                {copiedLink ? '✓ Enlace de desafío copiado' : 'Compartir enlace de duelo'}
               </button>
               <button
+                type="button"
                 onClick={() => setMode('lobby')}
                 style={{
-                  padding: '10px 16px',
-                  borderRadius: 10,
-                  border: '1px solid rgba(255,255,255,0.2)',
+                  padding: '10px 18px',
+                  borderRadius: 8,
+                  border: '1px solid rgba(148, 163, 184, 0.25)',
                   background: 'transparent',
-                  color: '#f8fafc',
-                  fontWeight: 700,
+                  color: '#e2e8f0',
+                  fontWeight: 600,
+                  fontSize: 13,
                   cursor: 'pointer',
                 }}
               >
-                Volver al Lobby
+                Volver a la Arena
               </button>
             </div>
           </div>

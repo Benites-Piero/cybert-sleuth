@@ -2453,25 +2453,41 @@ useEffect(() => {
         </section>
       </main> {profile && (
         <>
-          <button
+<button
             type="button"
             onClick={() => setDailyDuelOpen(true)}
             style={{
               position: 'fixed',
-              bottom: 20,
-              right: 20,
+              bottom: 24,
+              right: 24,
               zIndex: 900,
-              background: 'linear-gradient(135deg, #f59e0b, #ea580c)',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 999,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 10,
+              background: 'rgba(15, 23, 42, 0.92)',
+              backdropFilter: 'blur(12px)',
+              color: '#f8fafc',
+              border: '1px solid rgba(16, 185, 129, 0.45)',
+              borderRadius: 12,
               padding: '12px 18px',
-              fontWeight: 800,
+              fontSize: 13,
+              fontWeight: 700,
+              letterSpacing: '0.02em',
               cursor: 'pointer',
-              boxShadow: '0 10px 25px rgba(234, 88, 12, 0.4)',
+              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(16, 185, 129, 0.12)',
+              transition: 'all 0.2s ease',
             }}
           >
-            ⚔️ Reto del Día / PvP
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                background: '#10b981',
+                boxShadow: '0 0 8px #10b981',
+              }}
+            />
+            <span>Arena: Reto Diario y PvP</span>
           </button>
 
           <DailyDuelModal
