@@ -10,6 +10,8 @@ import { DailyDuelModal, parseDuelFromUrl, type DuelChallenge } from './componen
 import { FoxCoach } from './components/FoxCoach'
 import { CyberMountainGame } from './components/CyberMountainGame'
 import { FreemiumModal } from './components/FreemiumModal'
+import { LAB_SCENARIOS, type LabScenario } from './data/labsData'
+import { LiveOnlinePvPModal } from './components/LiveOnlinePvPModal'
 
 const radarEngine = createRadarEngine()
 type Page = 'inicio' | 'academia' | 'radar' | 'cumbre' | 'laboratorios' | 'ranking' | 'progreso' | 'configuracion'
@@ -37,30 +39,6 @@ type Module = {
   icon: string
   proOnly?: boolean
   lessons: LessonDetail[]
-}
-
-type LabScenario = {
-  id: string
-  badge: string
-  title: string
-  intro: string
-  windowTitle: string
-  windowTag: string
-  senderOrContext: string
-  subjectOrTarget: string
-  bodyTitle: string
-  bodyLines: string[]
-  highlightBox: string
-  question: string
-  options: string[]
-  correctIndex: number
-  successFeedback: string
-  failureFeedback: string
-  objectiveTitle: string
-  objectiveText: string
-  tips: string[]
-  xpReward: number
-  proOnly?: boolean
 }
 
 type ProfileRow = {
@@ -438,7 +416,7 @@ const modules: Module[] = [
         summary:
           'La IA facilita crear capturas falsas y noticias virales; contrastar fuentes oficiales evita caer en desinformación.',
         example:
-          'Antes de compartir una captura sobre suspensión de clases, confirma en el comunicado oficial del colegio.',
+          'Antes de compartir una captura sobre suspensión de clases, confirma en los comunicado oficial del colegio.',
         tip: 'Si una noticia genera indignación o miedo extremo, verifica dos fuentes confiables antes de reenviar.',
         challengeQuestion: 'Ves una captura viral sobre un supuesto ataque informático al colegio. ¿Cuál es el primer paso?',
         challengeOptions: [
@@ -453,116 +431,7 @@ const modules: Module[] = [
   },
 ]
 
-const labScenarios: LabScenario[] = [
-  {
-    id: 'phishing',
-    badge: 'LABORATORIO 01 · INGENIERÍA SOCIAL',
-    title: 'Operación: mensaje sospechoso',
-    intro: 'Has recibido este correo en tu bandeja estudiantil. Analiza sus pistas y elige la acción correcta.',
-    windowTitle: '✉ Buzón de entrada',
-    windowTag: 'MENSAJE SIMULADO',
-    senderOrContext: 'DE: soporte-cuenta@ejemplo-sospechoso.test',
-    subjectOrTarget: 'ASUNTO: ¡URGENTE! Tu cuenta será suspendida hoy',
-    bodyTitle: '¡Atención! Tu cuenta necesita verificación inmediata',
-    bodyLines: [
-      'Hemos detectado un inicio de sesión inusual. Si no confirmas tus datos en 30 minutos perderás tus archivos.',
-      'Ingresa tu usuario y contraseña en el siguiente portal externo.',
-    ],
-    highlightBox: 'https://verificacion-seguridad-alerta.test/login-rapido',
-    question: '¿Qué decisión segura tomarías?',
-    options: [
-      'Abrir el enlace rápidamente para evitar la suspensión.',
-      'No hacer clic, revisar el dominio del remitente y verificar por el canal oficial.',
-      'Reenviar el correo al grupo para ver si alguien ya puso su clave.',
-    ],
-    correctIndex: 1,
-    successFeedback:
-      '¡Excelente! El dominio "@ejemplo-sospechoso.test" es falso y la amenaza de 30 minutos busca provocar pánico.',
-    failureFeedback:
-      '¡Cuidado! Nunca abras enlaces de correos alarmistas ni los reenvíes. Verifica siempre desde la web oficial.',
-    objectiveTitle: 'Reconocer el phishing',
-    objectiveText: 'Identifica indicadores técnicos y psicológicos de suplantación.',
-    tips: [
-      'Examina el dominio real después del @.',
-      'Desconfía de amenazas con límite de tiempo.',
-      'Verifica desde la web oficial escrita por ti.',
-    ],
-    xpReward: 100,
-    proOnly: false,
-  },
-  {
-    id: 'passwords',
-    badge: 'LABORATORIO 02 · AUTENTICACIÓN',
-    title: 'Operación: fortaleza de credenciales',
-    intro: 'Evalúa estas tres opciones ficticias de contraseña para proteger una cuenta académica.',
-    windowTitle: '🔑 Auditor de credenciales (Simulación)',
-    windowTag: 'EJEMPLOS FICTICIOS',
-    senderOrContext: 'USUARIO DE PRUEBA: agente.demo@coar.edu.test',
-    subjectOrTarget: 'POLÍTICA: Mínimo 12 caracteres + alta entropía + 2FA',
-    bodyTitle: 'Candidatas de contraseña para la cuenta institucional',
-    bodyLines: [
-      'Los diccionarios automatizados prueban millones de nombres, fechas y secuencias por segundo.',
-      'Elige la opción ficticia que resista un ataque de fuerza bruta.',
-    ],
-    highlightBox: 'A: "Coar2026!" · B: "1234567890ab" · C: "Condor-Azul#84-Reloj!"',
-    question: '¿Cuál contraseña ficticia es la más segura?',
-    options: [
-      'Opción A ("Coar2026!"), porque tiene el nombre del colegio y el año.',
-      'Opción B ("1234567890ab"), porque tiene 12 caracteres.',
-      'Opción C ("Condor-Azul#84-Reloj!"), porque es una frase larga sin datos personales.',
-    ],
-    correctIndex: 2,
-    successFeedback:
-      '¡Correcto! Una frase de 21 caracteres sin datos predecibles multiplica el tiempo necesario para descifrarla.',
-    failureFeedback:
-      'Esa clave es predecible: nombres de colegios + año o secuencias numéricas caen en segundos.',
-    objectiveTitle: 'Crear claves robustas',
-    objectiveText: 'Distingue entre claves predecibles y frases de paso seguras.',
-    tips: [
-      'Evita nombres propios, fechas y años.',
-      'Usa 3 o 4 palabras no relacionadas con símbolos.',
-      'Activa siempre el segundo factor (2FA).',
-    ],
-    xpReward: 100,
-    proOnly: true,
-  },
-  {
-    id: 'privacy',
-    badge: 'LABORATORIO 03 · PRIVACIDAD DIGITAL',
-    title: 'Operación: huella en redes sociales',
-    intro: 'Revisa qué datos sensibles están expuestos en este borrador antes de publicarlo.',
-    windowTitle: '📱 Vista previa de publicación pública',
-    windowTag: 'SIMULACIÓN DE PRIVACIDAD',
-    senderOrContext: 'VISIBILIDAD: Público (cualquier persona en internet)',
-    subjectOrTarget: 'UBICACIÓN ACTIVA: Campus COAR · En vivo ahora',
-    bodyTitle: 'Borrador: "¡Por fin recibí mi nuevo carné estudiantil!"',
-    bodyLines: [
-      'La foto muestra en primer plano el carné con código de barras, número de documento y fecha de nacimiento.',
-      'Además, la etiqueta de ubicación en vivo indica exactamente dónde te encuentras.',
-    ],
-    highlightBox: 'Datos expuestos: Documento ID + Código de barras + Ubicación en tiempo real',
-    question: '¿Cuál es la acción correcta antes de compartir?',
-    options: [
-      'Publicarla igual porque solo la verán mis seguidores.',
-      'No subir documentos ni ubicación en vivo, y configurar la cuenta en privado.',
-      'Tapar solo el apellido y dejar el código de barras visible.',
-    ],
-    correctIndex: 1,
-    successFeedback:
-      '¡Misión cumplida! Nunca se suben documentos de identidad, códigos ni ubicaciones en tiempo real.',
-    failureFeedback:
-      'Riesgo de exposición: un código de barras o documento en perfil público facilita la suplantación.',
-    objectiveTitle: 'Proteger tu identidad',
-    objectiveText: 'Detecta fuga de información personal (PII) antes de publicar.',
-    tips: [
-      'Jamás fotografíes carnés o boletos con códigos.',
-      'Evita compartir tu ubicación exacta en vivo.',
-      'Mantén tus perfiles personales privados.',
-    ],
-    xpReward: 100,
-    proOnly: true,
-  },
-]
+const labScenarios: LabScenario[] = LAB_SCENARIOS
 
 const recoveryQuestions = [
   {
@@ -609,6 +478,7 @@ function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [updateAvailable, setUpdateAvailable] = useState(false)
   const [freemiumOpen, setFreemiumOpen] = useState(false)
+  const [livePvpOpen, setLivePvpOpen] = useState(false)
 
   useEffect(() => {
     if (!import.meta.env.PROD) return
@@ -1946,14 +1816,17 @@ function App() {
                     Mantén tu racha de <strong>{profile.streak_days} {profile.streak_days === 1 ? 'día' : 'días'}</strong>, supera retos interactivos y escala posiciones en la Liga COAR en tiempo real.
                   </p>
                   <div className="hero-actions">
-                    <button className="primary-button" onClick={() => changePage('cumbre')}>
+                    <button className="primary-button" onClick={() => setLivePvpOpen(true)}>
+                      ⚔️ Duelo Online 1v1
+                    </button>
+                    <button className="secondary-button" onClick={() => changePage('laboratorios')}>
+                      ⌘ 10 Laboratorios
+                    </button>
+                    <button className="secondary-button" onClick={() => changePage('cumbre')}>
                       ⛰️ Cumbre 3D
                     </button>
                     <button className="secondary-button" onClick={() => changePage('radar')}>
                       ⚡ Radar Infinito
-                    </button>
-                    <button className="secondary-button" onClick={() => changePage('academia')}>
-                      Academia →
                     </button>
                   </div>
                 </div>
@@ -2099,18 +1972,24 @@ function App() {
                 <div className="panel">
                   <div className="panel-heading">
                     <div>
-                      <span className="eyebrow">DESAFÍOS PRÁCTICOS</span>
+                      <span className="eyebrow">DESAFÍOS PRÁCTICOS ({labScenarios.length} CASOS)</span>
                       <h2>Laboratorios de campo</h2>
                     </div>
-                    <span className="panel-symbol">⌘</span>
+                    <button
+                      type="button"
+                      className="small-button"
+                      onClick={() => changePage('laboratorios')}
+                    >
+                      Ver los 10 →
+                    </button>
                   </div>
 
-                  {labScenarios.map(lab => (
+                  {labScenarios.slice(0, 5).map(lab => (
                     <div className="mission-row" key={lab.id}>
                       <div className="mission-icon">⌘</div>
                       <div className="mission-info">
                         <strong>
-                          {lab.title} {lab.proOnly && !isPro ? '👑' : ''}
+                          {lab.title} · <span style={{ fontSize: 11, color: '#34d399' }}>{lab.difficulty}</span>
                         </strong>
                         <span>{lab.objectiveText}</span>
                       </div>
@@ -2120,15 +1999,11 @@ function App() {
                         <button
                           className="small-button"
                           onClick={() => {
-                            if (lab.proOnly && !isPro) {
-                              setFreemiumOpen(true)
-                              return
-                            }
                             selectLab(lab.id)
                             changePage('laboratorios')
                           }}
                         >
-                          {lab.proOnly && !isPro ? 'PRO 👑' : 'Entrar →'}
+                          +{lab.xpReward} XP →
                         </button>
                       )}
                     </div>
@@ -2183,7 +2058,7 @@ function App() {
                       <p style={{ margin: 0, fontSize: '13px', color: 'var(--t-muted)' }}>
                         {nextMod
                           ? `Continúa tu entrenamiento en "${nextMod.title}" para desbloquear el siguiente nodo.`
-                          : 'Entra al Radar Infinito para mantener tu racha contra amenazas contrarreloj.'}
+                          : 'Entra al Radar Infinito o reta a un agente en vivo en Duelo Online 1v1.'}
                       </p>
                     </div>
 
@@ -2198,13 +2073,13 @@ function App() {
                       <button
                         type="button"
                         className="primary-button"
-                        onClick={() => (nextMod ? openModule(nextMod) : changePage('radar'))}
+                        onClick={() => (nextMod ? openModule(nextMod) : setLivePvpOpen(true))}
                       >
                         {nextMod
                           ? completedCount === 0
                             ? 'Empezar Lección 1 →'
                             : 'Continuar Lección →'
-                          : 'Ir al Radar →'}
+                          : '⚔️ Duelo Online 1v1 →'}
                       </button>
                     </div>
                   </div>
@@ -2483,9 +2358,9 @@ function App() {
           {active === 'laboratorios' && (
             <>
               <div className="page-banner">
-                <span className="eyebrow">SIMULACIONES DE CAMPO</span>
-                <h1>Laboratorios digitales</h1>
-                <p>Resuelve escenarios realistas sin riesgo y desbloquea +100 XP por cada misión completada.</p>
+                <span className="eyebrow">10 SIMULACIONES FORENSES DESBLOQUEADAS</span>
+                <h1>Laboratorios digitales ({profile.completed_missions.length}/{labScenarios.length})</h1>
+                <p>Resuelve los 10 expedientes reales —desde phishing hasta Punycode, tokens OAuth, deepfakes y metadatos EXIF— y gana hasta +200 XP por caso.</p>
               </div>
 
               <div className="lab-tabs">
@@ -2499,7 +2374,7 @@ function App() {
                       className={`lab-tab ${activeLab.id === lab.id ? 'active' : ''}`}
                       onClick={() => selectLab(lab.id)}
                     >
-                      <span>0{index + 1}</span>
+                      <span>{index < 9 ? `0${index + 1}` : index + 1}</span>
                       <strong>
                         {lab.title} {isLockedLab ? '👑' : ''}
                       </strong>
@@ -2511,7 +2386,9 @@ function App() {
 
               <div className="lab-layout">
                 <div className="panel lab-main">
-                  <div className="lab-label"><span className="status-dot" /> {activeLab.badge}</div>
+                  <div className="lab-label">
+                    <span className="status-dot" /> {activeLab.badge} · NIVEL {activeLab.difficulty.toUpperCase()}
+                  </div>
                   <h2>{activeLab.title}</h2>
                   <p>{activeLab.intro}</p>
 
@@ -2581,7 +2458,7 @@ function App() {
                 </div>
 
                 <aside className="panel lab-sidebar">
-                  <span className="eyebrow">GUÍA DEL INVESTIGADOR</span>
+                  <span className="eyebrow">GUÍA DEL INVESTIGADOR · {activeLab.difficulty.toUpperCase()}</span>
                   <h3>{activeLab.objectiveTitle}</h3>
                   <p>{activeLab.objectiveText}</p>
                   {activeLab.tips.map((tip, idx) => (
@@ -2609,9 +2486,14 @@ function App() {
                     <span className="eyebrow">TABLA DE POSICIONES · TEMPORADA 2026</span>
                     <h2>Top Investigadores ({leaderboard.length})</h2>
                   </div>
-                  <button type="button" className="small-button" onClick={fetchLeaderboard}>
-                    Actualizar ↻
-                  </button>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button type="button" className="primary-button" onClick={() => setLivePvpOpen(true)}>
+                      ⚔️ Retar en vivo 1v1
+                    </button>
+                    <button type="button" className="small-button" onClick={fetchLeaderboard}>
+                      Actualizar ↻
+                    </button>
+                  </div>
                 </div>
 
                 <div className="ranking-list">
@@ -2749,11 +2631,11 @@ function App() {
                     <div className={`achievement ${profile.completed_missions.includes('phishing') ? 'unlocked' : ''}`}>
                       <span>🕵️</span><strong>Anti-Phishing</strong><small>Supera Lab 01</small>
                     </div>
-                    <div className={`achievement ${profile.completed_missions.includes('passwords') ? 'unlocked' : ''}`}>
-                      <span>🔑</span><strong>Criptógrafo</strong><small>Supera Lab 02</small>
+                    <div className={`achievement ${profile.completed_missions.includes('oauth-consent') ? 'unlocked' : ''}`}>
+                      <span>🔐</span><strong>Auditor OAuth</strong><small>Supera Lab 05</small>
                     </div>
-                    <div className={`achievement ${profile.completed_missions.includes('privacy') ? 'unlocked' : ''}`}>
-                      <span>🛡️</span><strong>Escudo Total</strong><small>Supera Lab 03</small>
+                    <div className={`achievement ${profile.completed_missions.length >= 10 ? 'unlocked' : ''}`}>
+                      <span>🏆</span><strong>Maestro Forense</strong><small>10/10 Laboratorios</small>
                     </div>
                   </div>
                 </div>
@@ -2933,6 +2815,31 @@ function App() {
         <>
           <button
             type="button"
+            onClick={() => setLivePvpOpen(true)}
+            style={{
+              position: 'fixed',
+              bottom: 24,
+              right: 245,
+              zIndex: 900,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              background: 'linear-gradient(135deg, #065f46, #0f172a)',
+              color: '#f8fafc',
+              border: '1px solid #10b981',
+              borderRadius: 12,
+              padding: '12px 16px',
+              fontSize: 13,
+              fontWeight: 800,
+              cursor: 'pointer',
+              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.45)',
+            }}
+          >
+            <span>⚔️ Duelo Online 1v1</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setDailyDuelOpen(true)}
             style={{
               position: 'fixed',
@@ -2967,6 +2874,17 @@ function App() {
             />
             <span>Arena: Reto Diario y PvP</span>
           </button>
+
+          <LiveOnlinePvPModal
+            isOpen={livePvpOpen}
+            onClose={() => setLivePvpOpen(false)}
+            userId={profile.id}
+            username={profile.username}
+            institution={profile.institution}
+            xp={profile.xp}
+            playSound={playSound}
+            onRewardXp={(xpEarned, reason) => awardXp(xpEarned, reason)}
+          />
 
           <DailyDuelModal
             isOpen={dailyDuelOpen}
