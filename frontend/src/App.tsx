@@ -9,9 +9,12 @@ import { createRadarEngine, difficultyFor, type RadarCase } from './data/radarEn
 import { DailyDuelModal, parseDuelFromUrl, type DuelChallenge } from './components/DailyDuelModal'
 import { FoxCoach } from './components/FoxCoach'
 import { CyberMountainGame } from './components/CyberMountainGame'
+import { FreemiumModal } from './components/FreemiumModal'
 
 const radarEngine = createRadarEngine()
 type Page = 'inicio' | 'academia' | 'radar' | 'cumbre' | 'laboratorios' | 'ranking' | 'progreso' | 'configuracion'
+type PlanTier = 'free' | 'pro'
+
 type LessonDetail = {
   title: string
   summary: string
@@ -22,6 +25,7 @@ type LessonDetail = {
   challengeAnswer: number
   challengeFeedback: string
 }
+
 type Module = {
   id: string
   number: string
@@ -31,6 +35,7 @@ type Module = {
   level: string
   duration: string
   icon: string
+  proOnly?: boolean
   lessons: LessonDetail[]
 }
 
@@ -55,6 +60,7 @@ type LabScenario = {
   objectiveText: string
   tips: string[]
   xpReward: number
+  proOnly?: boolean
 }
 
 type ProfileRow = {
@@ -63,6 +69,7 @@ type ProfileRow = {
   institution: string
   specialty: string
   avatar_url?: string | null
+  plan?: PlanTier
   xp: number
   daily_xp: number
   streak_days: number
@@ -81,6 +88,7 @@ type LeaderboardEntry = {
   xp: number
   streak_days: number
   avatar_url?: string | null
+  plan?: PlanTier
 }
 
 const WEEK_LABELS = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
@@ -100,22 +108,44 @@ const getFormattedTodayDate = () => {
   return formatted.charAt(0).toUpperCase() + formatted.slice(1)
 }
 
-const normalizeProfile = (raw: Partial<ProfileRow>, userId: string): ProfileRow => ({
-  id: raw.id || userId,
-  username: raw.username?.trim() || 'Agente',
-  institution: raw.institution?.trim() || 'COAR',
-  specialty: raw.specialty?.trim() || 'Detective de Phishing',
-  avatar_url: raw.avatar_url ?? null,
-  xp: Number(raw.xp ?? 0),
-  daily_xp: Number(raw.daily_xp ?? 0),
-  streak_days: Math.max(1, Number(raw.streak_days ?? 1)),
-  last_active_date: raw.last_active_date || new Date().toISOString().slice(0, 10),
-  hearts: Math.min(3, Math.max(0, Number(raw.hearts ?? 3))),
-  completed_lessons: Array.isArray(raw.completed_lessons) ? raw.completed_lessons : [],
-  completed_missions: Array.isArray(raw.completed_missions) ? raw.completed_missions : [],
-  radar_best_streak: Number(raw.radar_best_streak ?? 0),
-  radar_solved_total: Number(raw.radar_solved_total ?? 0),
-})
+const getStoredPlan = (userId: string): PlanTier => {
+  try {
+    return localStorage.getItem(`cs_plan_${userId}`) === 'pro' ? 'pro' : 'free'
+  } catch {
+    return 'free'
+  }
+}
+
+const setStoredPlan = (userId: string, plan: PlanTier) => {
+  try {
+    localStorage.setItem(`cs_plan_${userId}`, plan)
+  } catch {
+    // Ignorar si localStorage está bloqueado
+  }
+}
+
+const normalizeProfile = (raw: Partial<ProfileRow>, userId: string): ProfileRow => {
+  const cachedPlan = getStoredPlan(userId)
+  const resolvedPlan: PlanTier = raw.plan === 'pro' || cachedPlan === 'pro' ? 'pro' : 'free'
+
+  return {
+    id: raw.id || userId,
+    username: raw.username?.trim() || 'Agente',
+    institution: raw.institution?.trim() || 'COAR',
+    specialty: raw.specialty?.trim() || 'Detective de Phishing',
+    avatar_url: raw.avatar_url ?? null,
+    plan: resolvedPlan,
+    xp: Number(raw.xp ?? 0),
+    daily_xp: Number(raw.daily_xp ?? 0),
+    streak_days: Math.max(1, Number(raw.streak_days ?? 1)),
+    last_active_date: raw.last_active_date || new Date().toISOString().slice(0, 10),
+    hearts: resolvedPlan === 'pro' ? 3 : Math.min(3, Math.max(0, Number(raw.hearts ?? 3))),
+    completed_lessons: Array.isArray(raw.completed_lessons) ? raw.completed_lessons : [],
+    completed_missions: Array.isArray(raw.completed_missions) ? raw.completed_missions : [],
+    radar_best_streak: Number(raw.radar_best_streak ?? 0),
+    radar_solved_total: Number(raw.radar_solved_total ?? 0),
+  }
+}
 
 const getTodayKey = () => new Date().toISOString().split('T')[0]
 
@@ -190,6 +220,7 @@ const modules: Module[] = [
     level: 'Principiante',
     duration: '15 min',
     icon: '🛡',
+    proOnly: false,
     lessons: [
       {
         title: '¿Qué es la ciberseguridad?',
@@ -246,6 +277,7 @@ const modules: Module[] = [
     level: 'Intermedio',
     duration: '20 min',
     icon: '📨',
+    proOnly: false,
     lessons: [
       {
         title: '¿Cómo funciona el phishing?',
@@ -306,6 +338,7 @@ const modules: Module[] = [
     level: 'Principiante',
     duration: '12 min',
     icon: '🔐',
+    proOnly: true,
     lessons: [
       {
         title: 'Tu huella en internet',
@@ -366,6 +399,7 @@ const modules: Module[] = [
     level: 'Intermedio',
     duration: '18 min',
     icon: '🤖',
+    proOnly: true,
     lessons: [
       {
         title: 'Uso seguro de herramientas de IA',
@@ -454,6 +488,7 @@ const labScenarios: LabScenario[] = [
       'Verifica desde la web oficial escrita por ti.',
     ],
     xpReward: 100,
+    proOnly: false,
   },
   {
     id: 'passwords',
@@ -489,6 +524,7 @@ const labScenarios: LabScenario[] = [
       'Activa siempre el segundo factor (2FA).',
     ],
     xpReward: 100,
+    proOnly: true,
   },
   {
     id: 'privacy',
@@ -524,6 +560,7 @@ const labScenarios: LabScenario[] = [
       'Mantén tus perfiles personales privados.',
     ],
     xpReward: 100,
+    proOnly: true,
   },
 ]
 
@@ -570,6 +607,41 @@ function App() {
   const [combo, setCombo] = useState(1)
   const [shakeScreen, setShakeScreen] = useState(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [updateAvailable, setUpdateAvailable] = useState(false)
+  const [freemiumOpen, setFreemiumOpen] = useState(false)
+
+  useEffect(() => {
+    if (!import.meta.env.PROD) return
+    const currentScript = document
+      .querySelector('script[type="module"][src^="/assets/"]')
+      ?.getAttribute('src')
+    if (!currentScript) return
+
+    const checkNewDeploy = async () => {
+      try {
+        const res = await fetch(`/?v=${Date.now()}`, { cache: 'no-store' })
+        const html = await res.text()
+        const match = html.match(/src="(\/assets\/[^"]+\.js)"/)
+        if (match?.[1] && match[1] !== currentScript) {
+          setUpdateAvailable(true)
+        }
+      } catch {
+        // Ignorar cortes breves de red
+      }
+    }
+
+    const interval = window.setInterval(checkNewDeploy, 45000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void checkNewDeploy()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
+
   const [dailyDuelOpen, setDailyDuelOpen] = useState(false)
   const [incomingDuel, setIncomingDuel] = useState<DuelChallenge | null>(null)
 
@@ -610,7 +682,7 @@ function App() {
     setToastMessage(msg)
     window.setTimeout(() => {
       setToastMessage(current => (current === msg ? null : current))
-    }, 2600)
+    }, 2800)
   }
 
   const triggerShake = () => {
@@ -619,14 +691,25 @@ function App() {
   }
 
   const fetchLeaderboard = async () => {
-    const { data } = await supabase
+    const primary = await supabase
+      .from('profiles')
+      .select('id, username, institution, xp, streak_days, avatar_url, plan')
+      .order('xp', { ascending: false })
+      .limit(20)
+
+    if (!primary.error && primary.data) {
+      setLeaderboard(primary.data as LeaderboardEntry[])
+      return
+    }
+
+    const fallback = await supabase
       .from('profiles')
       .select('id, username, institution, xp, streak_days, avatar_url')
       .order('xp', { ascending: false })
       .limit(20)
 
-    if (data) {
-      setLeaderboard(data as LeaderboardEntry[])
+    if (fallback.data) {
+      setLeaderboard(fallback.data as LeaderboardEntry[])
     }
   }
 
@@ -722,13 +805,17 @@ function App() {
     }
   }, [])
 
-  // Sincronización optimista con PostgreSQL
+  // Sincronización optimista con PostgreSQL (con respaldo seguro si falta la columna plan)
   const syncProfile = async (updates: Partial<ProfileRow>) => {
     if (!profile || !session) return
+    if (updates.plan) {
+      setStoredPlan(session.user.id, updates.plan)
+    }
+
     const updated: ProfileRow = { ...profile, ...updates }
     setProfile(updated)
 
-    await supabase
+    const { error } = await supabase
       .from('profiles')
       .update({
         ...updates,
@@ -736,7 +823,21 @@ function App() {
       })
       .eq('id', session.user.id)
 
-    fetchLeaderboard()
+    if (error && 'plan' in updates) {
+      const restUpdates = { ...updates }
+      delete restUpdates.plan
+      if (Object.keys(restUpdates).length > 0) {
+        await supabase
+          .from('profiles')
+          .update({
+            ...restUpdates,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', session.user.id)
+      }
+    }
+
+    await fetchLeaderboard()
   }
 
   // Temporizador del Radar Infinito
@@ -754,8 +855,10 @@ function App() {
 
   const awardXp = (baseXp: number, reason: string, extraUpdates: Partial<ProfileRow> = {}) => {
     if (!profile) return
-    const bonus = combo > 1 ? Math.round(baseXp * 0.25 * (combo - 1)) : 0
-    const total = baseXp + bonus
+    const isProUser = profile.plan === 'pro'
+    const comboBonus = combo > 1 ? Math.round(baseXp * 0.25 * (combo - 1)) : 0
+    const proBonus = isProUser ? Math.round(baseXp * 0.2) : 0
+    const total = baseXp + comboBonus + proBonus
     const oldLevel = Math.floor(profile.xp / 300) + 1
     const newLevel = Math.floor((profile.xp + total) / 300) + 1
 
@@ -770,7 +873,11 @@ function App() {
       showToast(`🎉 ¡SUBISTE AL NIVEL ${newLevel}! (+${total} XP)`)
     } else {
       playSound('success')
-      showToast(`✦ +${total} XP · ${reason}${bonus > 0 ? ` (Combo x${combo})` : ''}`)
+      const tags = [
+        comboBonus > 0 ? `Combo x${combo}` : '',
+        proBonus > 0 ? '⚡ +20% PRO' : '',
+      ].filter(Boolean)
+      showToast(`✦ +${total} XP · ${reason}${tags.length > 0 ? ` (${tags.join(' · ')})` : ''}`)
     }
   }
 
@@ -779,6 +886,12 @@ function App() {
     playSound('error')
     triggerShake()
     setCombo(1)
+
+    if (profile.plan === 'pro') {
+      showToast('🛡️ Escudo PRO activo: no perdiste vidas')
+      return
+    }
+
     syncProfile({
       hearts: Math.max(0, profile.hearts - 1),
     })
@@ -861,7 +974,6 @@ function App() {
         })
         if (error) throw error
 
-        // Supabase devuelve identities vacío cuando el correo ya existe en la base de datos
         if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
           setAuthError(
             'Este correo ya tiene una cuenta registrada (Supabase no envía un segundo enlace). Inicia sesión con tu clave o usa la pestaña "Código al Gmail".'
@@ -1199,6 +1311,7 @@ function App() {
     )
   }
 
+  const isPro = profile.plan === 'pro'
   const currentPage = navigation.find(item => item.id === active)
   const activeLab = labScenarios.find(lab => lab.id === selectedLabId) ?? labScenarios[0]
   const totalLessons = modules.reduce((acc, mod) => acc + mod.lessons.length, 0)
@@ -1232,7 +1345,14 @@ function App() {
   }
 
   const openModule = (module: Module) => {
-    if (profile.hearts <= 0) {
+    if (module.proOnly && !isPro) {
+      playSound('error')
+      showToast('👑 Módulo exclusivo PRO. Canjea tu código institucional (ej. COAR2026).')
+      setFreemiumOpen(true)
+      return
+    }
+
+    if (profile.hearts <= 0 && !isPro) {
       setRecoveryIndex(Math.floor(Math.random() * recoveryQuestions.length))
       setRecoveryChoice(null)
       setRecoveryOpen(true)
@@ -1271,7 +1391,9 @@ function App() {
       loseHeart()
       setLessonFeedback({
         ok: false,
-        text: 'Respuesta incorrecta (-1 ❤️). Revisa el concepto y vuelve a intentarlo.',
+        text: isPro
+          ? 'Respuesta incorrecta (Escudo PRO evitó perder vidas). Revisa el concepto e inténtalo de nuevo.'
+          : 'Respuesta incorrecta (-1 ❤️). Revisa el concepto y vuelve a intentarlo.',
       })
     }
   }
@@ -1289,7 +1411,7 @@ function App() {
   }
 
   const startRadar = () => {
-    if (profile.hearts <= 0) {
+    if (profile.hearts <= 0 && !isPro) {
       setRecoveryIndex(Math.floor(Math.random() * recoveryQuestions.length))
       setRecoveryChoice(null)
       setRecoveryOpen(true)
@@ -1312,8 +1434,9 @@ function App() {
       const nextStreak = radarSessionStreak + 1
       const timeBonus = radarTimer >= 10 ? 10 : 0
       const baseEarned = 25 + timeBonus + Math.min(25, nextStreak * 5)
-      const isDailyCapReached = profile.daily_xp >= dailyGoal
-      const earned = isDailyCapReached ? 5 : baseEarned
+      const proBonus = isPro ? Math.round(baseEarned * 0.2) : 0
+      const isDailyCapReached = profile.daily_xp >= dailyGoal && !isPro
+      const earned = isDailyCapReached ? 5 : baseEarned + proBonus
 
       setRadarSessionStreak(nextStreak)
       setRadarSessionScore(prev => prev + earned)
@@ -1328,7 +1451,7 @@ function App() {
       setRadarResult({
         ok: true,
         text: isDailyCapReached
-          ? `¡Detección correcta! (Modo entrenamiento: +5 XP por meta diaria alcanzada. Completa Academia o Laboratorios para más XP)`
+          ? '¡Detección correcta! (Modo entrenamiento: +5 XP por meta diaria alcanzada en plan Free. Activa PRO para XP sin límite)'
           : `¡Detección correcta! ${radarCase.explanation}`,
         xpEarned: earned,
       })
@@ -1339,15 +1462,15 @@ function App() {
         ok: false,
         text:
           userSaysSafe === null
-            ? `¡Tiempo agotado! (-1 ❤️) ${radarCase.explanation}`
-            : `¡Caíste en la trampa! (-1 ❤️) ${radarCase.explanation}`,
+            ? `¡Tiempo agotado! ${isPro ? '(Escudo PRO)' : '(-1 ❤️)'} ${radarCase.explanation}`
+            : `¡Caíste en la trampa! ${isPro ? '(Escudo PRO)' : '(-1 ❤️)'} ${radarCase.explanation}`,
         xpEarned: 0,
       })
     }
   }
 
   const nextRadarThreat = () => {
-    if (profile.hearts <= 0) {
+    if (profile.hearts <= 0 && !isPro) {
       setRadarRunning(false)
       setRecoveryIndex(Math.floor(Math.random() * recoveryQuestions.length))
       setRecoveryChoice(null)
@@ -1360,6 +1483,14 @@ function App() {
   }
 
   const selectLab = (labId: string) => {
+    const targetLab = labScenarios.find(l => l.id === labId)
+    if (targetLab?.proOnly && !isPro) {
+      playSound('error')
+      showToast('👑 Laboratorio avanzado exclusivo PRO. Canjea el código COAR2026.')
+      setFreemiumOpen(true)
+      return
+    }
+
     setSelectedLabId(labId)
     setLabChoice(null)
     setLabSubmitted(false)
@@ -1439,11 +1570,13 @@ function App() {
         </div>
 
         {filteredModules.map((module, modIdx) => {
-          const isModuleUnlocked =
+          const isProLocked = Boolean(module.proOnly && !isPro)
+          const isSequenceUnlocked =
             modIdx === 0 ||
             filteredModules[modIdx - 1].lessons.every((_, idx) =>
               profile.completed_lessons.includes(`${filteredModules[modIdx - 1].id}-${idx}`)
             )
+          const isModuleUnlocked = !isProLocked && isSequenceUnlocked
 
           const firstPendingIdx = module.lessons.findIndex(
             (_, idx) => !profile.completed_lessons.includes(`${module.id}-${idx}`)
@@ -1463,12 +1596,17 @@ function App() {
                     style={{
                       fontSize: '11px',
                       fontWeight: 800,
-                      color: isModuleUnlocked ? 'var(--t-accent)' : 'var(--t-muted)',
+                      color: isProLocked
+                        ? '#fbbf24'
+                        : isModuleUnlocked
+                        ? 'var(--t-accent)'
+                        : 'var(--t-muted)',
                       textTransform: 'uppercase',
                       letterSpacing: '0.06em',
                     }}
                   >
                     Módulo {module.number} · {module.level} · {module.category}
+                    {module.proOnly ? ' · ⚡ PRO' : ''}
                   </span>
                   <h3 style={{ margin: '4px 0', fontSize: '18px' }}>{module.title}</h3>
                   <p style={{ margin: 0, fontSize: '13px', color: 'var(--t-muted)' }}>
@@ -1477,11 +1615,26 @@ function App() {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-                  <span className="coddy-module-badge">
-                    {isModuleUnlocked ? `${modCompleted}/${module.lessons.length} listos` : '🔒 Bloqueado'}
+                  <span
+                    className="coddy-module-badge"
+                    style={
+                      isProLocked
+                        ? {
+                            background: 'rgba(245, 158, 11, 0.16)',
+                            borderColor: 'rgba(245, 158, 11, 0.45)',
+                            color: '#fbbf24',
+                          }
+                        : undefined
+                    }
+                  >
+                    {isProLocked
+                      ? '👑 Exclusivo PRO'
+                      : isModuleUnlocked
+                      ? `${modCompleted}/${module.lessons.length} listos`
+                      : '🔒 Bloqueado'}
                   </span>
                   <span style={{ fontSize: '11px', color: 'var(--t-muted)' }}>
-                    Recompensa: +{module.lessons.length * 50} XP
+                    Recompensa: +{module.lessons.length * 60} XP
                   </span>
                 </div>
               </div>
@@ -1509,18 +1662,20 @@ function App() {
                     >
                       <div className="academy-lesson-left">
                         <div className="academy-lesson-icon">
-                          {isDone ? '✓' : isCurrent ? '▶' : isLast ? '🏆' : '🔒'}
+                          {isProLocked ? '👑' : isDone ? '✓' : isCurrent ? '▶' : isLast ? '🏆' : '🔒'}
                         </div>
                         <div className="academy-lesson-info">
                           <span className="academy-lesson-title">
                             Lección {idx + 1}: {lessonTitle}
                           </span>
                           <span className="academy-lesson-sub">
-                            {isDone
-                              ? 'Completada · +50 XP obtenidos'
+                            {isProLocked
+                              ? 'Desbloquea con Plan PRO o código institucional COAR2026'
+                              : isDone
+                              ? 'Completada · +60 XP obtenidos'
                               : isCurrent
                               ? isLast
-                                ? 'Cofre final de módulo · Caso práctico +50 XP'
+                                ? 'Cofre final de módulo · Caso práctico +60 XP'
                                 : 'Siguiente misión disponible · Caso interactivo'
                               : 'Completa la lección anterior para desbloquear'}
                           </span>
@@ -1531,6 +1686,10 @@ function App() {
                         type="button"
                         className="academy-lesson-cta"
                         onClick={() => {
+                          if (isProLocked) {
+                            openModule(module)
+                            return
+                          }
                           if (isLocked) {
                             playSound('error')
                             showToast('Completa primero las lecciones anteriores para desbloquear esta misión.')
@@ -1539,7 +1698,7 @@ function App() {
                           openModule(module)
                         }}
                       >
-                        {isDone ? 'Repasar' : isCurrent ? 'Iniciar misión →' : 'Bloqueado'}
+                        {isProLocked ? 'Desbloquear PRO' : isDone ? 'Repasar' : isCurrent ? 'Iniciar misión →' : 'Bloqueado'}
                       </button>
                     </div>
                   )
@@ -1555,6 +1714,46 @@ function App() {
   return (
     <div className={`app-shell ${shakeScreen ? 'screen-shake' : ''}`}>
       {toastMessage && <div className="xp-toast">{toastMessage}</div>}
+      {updateAvailable && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 16,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 1200,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            background: 'linear-gradient(135deg, #064e3b, #0f172a)',
+            color: '#f8fafc',
+            border: '1px solid #10b981',
+            borderRadius: 14,
+            padding: '10px 16px',
+            boxShadow: '0 14px 36px rgba(0, 0, 0, 0.5)',
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          <span>🚀 ¡Nueva actualización de Cyber Sleuth disponible!</span>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            style={{
+              background: '#10b981',
+              color: '#04130d',
+              border: 'none',
+              borderRadius: 8,
+              padding: '6px 12px',
+              fontWeight: 800,
+              fontSize: 12,
+              cursor: 'pointer',
+            }}
+          >
+            Actualizar ahora ↻
+          </button>
+        </div>
+      )}
 
       <aside className="sidebar">
         <div className="brand">
@@ -1576,7 +1775,9 @@ function App() {
             <span className="bt-avatar-edit-badge">✎</span>
           </div>
 
-          <strong className="bt-username">{profile.username}</strong>
+          <strong className="bt-username">
+            {profile.username} {isPro ? '⚡' : ''}
+          </strong>
           <span className="bt-role">{profile.specialty}</span>
 
           <div className="bt-mini-stats">
@@ -1652,7 +1853,7 @@ function App() {
             <div className="level-icon">⬡</div>
             <div>
               <strong>Nivel {level}</strong>
-              <span>{profile.specialty}</span>
+              <span>{isPro ? 'Licencia PRO Activa' : profile.specialty}</span>
             </div>
           </div>
 
@@ -1678,6 +1879,24 @@ function App() {
           </div>
 
           <div className="topbar-right">
+            <button
+              type="button"
+              className="hud-pill"
+              onClick={() => setFreemiumOpen(true)}
+              style={{
+                background: isPro
+                  ? 'rgba(16, 185, 129, 0.18)'
+                  : 'rgba(245, 158, 11, 0.18)',
+                borderColor: isPro ? '#10b981' : '#f59e0b',
+                color: isPro ? '#34d399' : '#fbbf24',
+                cursor: 'pointer',
+                fontWeight: 800,
+              }}
+              title="Ver planes Freemium y beneficios PRO"
+            >
+              {isPro ? '⚡ PRO ACTIVO' : '👑 Hazte PRO'}
+            </button>
+
             <div className="hud-pill streak-pill" title="Racha de días consecutivos">
               🔥 {profile.streak_days} {profile.streak_days === 1 ? 'día' : 'días'}
             </div>
@@ -1692,16 +1911,19 @@ function App() {
               type="button"
               className="hud-pill hearts-pill"
               onClick={() => {
+                if (isPro) {
+                  showToast('🛡️ Tienes escudos ilimitados gracias a tu Plan PRO.')
+                  return
+                }
                 if (profile.hearts < 3) {
                   setRecoveryIndex(Math.floor(Math.random() * recoveryQuestions.length))
                   setRecoveryChoice(null)
                   setRecoveryOpen(true)
                 }
               }}
-              title="Vidas disponibles (clic para recargar)"
+              title={isPro ? 'Escudos ilimitados (Plan PRO)' : 'Vidas disponibles (clic para recargar)'}
             >
-              {'❤️'.repeat(profile.hearts)}
-              {'🖤'.repeat(3 - profile.hearts)}
+              {isPro ? '🛡️ ∞ PRO' : `${'❤️'.repeat(profile.hearts)}${'🖤'.repeat(3 - profile.hearts)}`}
             </button>
 
             <div className="xp-indicator">
@@ -1887,7 +2109,9 @@ function App() {
                     <div className="mission-row" key={lab.id}>
                       <div className="mission-icon">⌘</div>
                       <div className="mission-info">
-                        <strong>{lab.title}</strong>
+                        <strong>
+                          {lab.title} {lab.proOnly && !isPro ? '👑' : ''}
+                        </strong>
                         <span>{lab.objectiveText}</span>
                       </div>
                       {profile.completed_missions.includes(lab.id) ? (
@@ -1896,11 +2120,15 @@ function App() {
                         <button
                           className="small-button"
                           onClick={() => {
+                            if (lab.proOnly && !isPro) {
+                              setFreemiumOpen(true)
+                              return
+                            }
                             selectLab(lab.id)
                             changePage('laboratorios')
                           }}
                         >
-                          Entrar →
+                          {lab.proOnly && !isPro ? 'PRO 👑' : 'Entrar →'}
                         </button>
                       )}
                     </div>
@@ -2149,8 +2377,8 @@ function App() {
                       <span>Casos resueltos</span>
                     </div>
                     <div>
-                      <strong>{profile.hearts}/3 ❤️</strong>
-                      <span>Vidas activas</span>
+                      <strong>{isPro ? '∞ PRO' : `${profile.hearts}/3 ❤️`}</strong>
+                      <span>Escudos activos</span>
                     </div>
                   </div>
                   <button className="primary-button" onClick={startRadar}>
@@ -2263,6 +2491,7 @@ function App() {
               <div className="lab-tabs">
                 {labScenarios.map((lab, index) => {
                   const isDone = profile.completed_missions.includes(lab.id)
+                  const isLockedLab = Boolean(lab.proOnly && !isPro)
                   return (
                     <button
                       key={lab.id}
@@ -2271,7 +2500,9 @@ function App() {
                       onClick={() => selectLab(lab.id)}
                     >
                       <span>0{index + 1}</span>
-                      <strong>{lab.title}</strong>
+                      <strong>
+                        {lab.title} {isLockedLab ? '👑' : ''}
+                      </strong>
                       {isDone && <em className="tab-done">✓</em>}
                     </button>
                   )
@@ -2326,6 +2557,8 @@ function App() {
                         <h3>
                           {labChoice === activeLab.correctIndex
                             ? '¡Misión completada con éxito!'
+                            : isPro
+                            ? 'Brecha detectada (Escudo PRO evitó perder vidas)'
                             : 'Brecha de seguridad detectada (-1 ❤️)'}
                         </h3>
                         <p>
@@ -2384,6 +2617,7 @@ function App() {
                 <div className="ranking-list">
                   {leaderboard.map((entry, idx) => {
                     const isMe = entry.id === profile.id
+                    const entryIsPro = isMe ? isPro : entry.plan === 'pro'
                     const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`
                     const entryInitials =
                       entry.username
@@ -2431,6 +2665,9 @@ function App() {
                             <span className={`rank-title-badge ${rankBadge.tier}`}>
                               {rankBadge.label}
                             </span>
+                            {entryIsPro && (
+                              <span className="rank-title-badge tier-elite">⚡ PRO</span>
+                            )}
                           </div>
                           <span>{entry.institution}</span>
                         </div>
@@ -2440,7 +2677,6 @@ function App() {
                     )
                   })}
                 </div>
-
               </div>
             </>
           )}
@@ -2531,7 +2767,7 @@ function App() {
               <div className="lesson-modal" onClick={event => event.stopPropagation()}>
                 <div className="modal-header">
                   <span className="eyebrow">
-                    {selectedModule.category} · {'❤️'.repeat(profile.hearts)}
+                    {selectedModule.category} · {isPro ? '🛡️ ∞ PRO' : '❤️'.repeat(profile.hearts)}
                   </span>
                   <button className="close-button" onClick={() => setSelectedModule(null)}>×</button>
                 </div>
@@ -2749,6 +2985,17 @@ function App() {
                     }
                   : prev
               )
+            }}
+          />
+
+          <FreemiumModal
+            isOpen={freemiumOpen}
+            onClose={() => setFreemiumOpen(false)}
+            currentPlan={isPro ? 'pro' : 'free'}
+            onActivatePro={async () => {
+              await syncProfile({ plan: 'pro', hearts: 3 })
+              playSound('levelup')
+              showToast('⚡ ¡Licencia Cyber Sleuth PRO activada!')
             }}
           />
 
