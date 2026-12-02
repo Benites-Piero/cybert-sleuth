@@ -3257,3 +3257,30 @@ button[class*='safe'],
     padding: 0 20px 18px;
   }
 }
+/* Refuerzo de contraste para Modo Claro */
+[data-theme='light'],
+[data-theme='claro'],
+.light-mode {
+  --t-text: #0f172a;
+  --t-muted: #475569;
+  --muted: #475569;
+}
+
+[data-theme='light'] .panel,
+[data-theme='claro'] .panel,
+.light-mode .panel,
+[data-theme='light'] .rail-card,
+[data-theme='claro'] .rail-card,
+[data-theme='light'] .stat-card,
+[data-theme='claro'] .stat-card {
+  color: #0f172a;
+}
+
+[data-theme='light'] .search-input,
+[data-theme='claro'] .search-input,
+[data-theme='light'] select,
+[data-theme='claro'] select {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
