@@ -5,6 +5,7 @@ type PageId =
   | 'inicio'
   | 'academia'
   | 'radar'
+  | 'cumbre'
   | 'laboratorios'
   | 'ranking'
   | 'progreso'
@@ -20,7 +21,7 @@ const PAGE_TIPS: Record<PageId, CoachTip> = {
   inicio: {
     title: 'Cuartel General',
     message:
-      '¡Bienvenido, Agente! Aquí controlas tu racha diaria, tus vidas y tu meta de XP. Usa el menú izquierdo para entrenar o entra directo al Radar Infinito.',
+      '¡Bienvenido, Agente! Aquí controlas tu racha diaria, tus vidas y tu meta de XP. Usa el menú izquierdo para entrenar o entra directo a Cumbre 3D o Radar Infinito.',
     mood: 'feliz',
   },
   academia: {
@@ -34,6 +35,12 @@ const PAGE_TIPS: Record<PageId, CoachTip> = {
     message:
       '¡Ojo de halcón! Analiza mensajes y enlaces en segundos. Si encadenas aciertos seguidos sube tu racha y la dificultad; si fallas, pierdes una vida.',
     mood: 'alerta',
+  },
+  cumbre: {
+    title: 'Cumbre de Privacidad',
+    message:
+      '¡Apunta con cuidado! Selecciona la isla correcta y espera a que el Spy-Bot rojo se aleje del puente antes de enviar el paquete de datos.',
+    mood: 'pensando',
   },
   laboratorios: {
     title: 'Laboratorios de Campo',
@@ -62,6 +69,15 @@ const PAGE_TIPS: Record<PageId, CoachTip> = {
 }
 
 const BUTTON_HINTS: { match: RegExp; tip: CoachTip }[] = [
+  {
+    match: /cumbre 3d|cumbre/i,
+    tip: {
+      title: 'Simulación Low-Poly',
+      message:
+        'Haz clic sobre la isla destino para apuntar el haz de luz y dispara cuando el robot espía no esté cruzando el puente.',
+      mood: 'pensando',
+    },
+  },
   {
     match: /radar infinito|jugar radar/i,
     tip: {
@@ -151,7 +167,6 @@ export function FoxCoach({ activePage, username }: Props) {
       const target = e.target as HTMLElement | null
       const btn = target?.closest('button')
       if (!btn) return
-      // Ignorar clics dentro del propio FoxCoach
       if (btn.closest('[data-fox-coach="true"]')) return
 
       const label = (btn.getAttribute('aria-label') || btn.textContent || '').trim()

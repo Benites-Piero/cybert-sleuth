@@ -3283,4 +3283,143 @@ button[class*='safe'],
   background: #ffffff;
   color: #0f172a;
   border-color: #cbd5e1;
+}/* Avatares en la tabla de Liga COAR */
+.ranking-row {
+  display: grid;
+  grid-template-columns: 44px 42px 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.rank-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  color: #06130e;
+  font-weight: 800;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid rgba(148, 163, 184, 0.35);
+  flex-shrink: 0;
+}
+
+.rank-avatar.top-1 {
+  border-color: #f59e0b;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+}
+
+.rank-avatar.top-2 {
+  border-color: #cbd5e1;
+}
+
+.rank-avatar.top-3 {
+  border-color: #d97706;
+}
+
+.rank-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Arreglo total de contraste para Modo Claro */
+[data-theme='light'],
+[data-theme='claro'],
+[data-theme='Modo Claro'],
+.light-mode {
+  --t-text: #0f172a;
+  --t-muted: #475569;
+  --muted: #475569;
+}
+
+/* Banners superiores, tarjetas y paneles */
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .page-banner,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .welcome,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .daily-goal-card,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .level-panel,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .coddy-chapter-header {
+  background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%) !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .page-banner h1,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .welcome h1 {
+  color: #0f172a !important;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .page-banner p,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .welcome p {
+  color: #334155 !important;
+}
+
+/* Filas del Ranking (Liga COAR) */
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .ranking-row {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .ranking-row.is-me {
+  background: #ecfdf5 !important;
+  border: 1.5px solid #10b981 !important;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .rank-user strong {
+  color: #0f172a !important;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .rank-user span {
+  color: #475569 !important;
+}
+
+/* Tarjeta de Nivel en barra lateral y píldora de XP arriba */
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .sidebar-level {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .sidebar-level strong {
+  color: #0f172a !important;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .sidebar-level span {
+  color: #475569 !important;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .xp-indicator {
+  background: #ecfdf5 !important;
+  border: 1px solid #6ee7b7 !important;
+  color: #065f46 !important;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .hud-pill {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* Academia, Laboratorios y Radar en Modo Claro */
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .academy-module-card,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .academy-lesson-row,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .rail-card,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .stat-card,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .ring-card,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .choice,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .tip-item,
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .email-window {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .email-top {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
 }

@@ -8,9 +8,10 @@ import { Mascot } from './components/Mascot'
 import { createRadarEngine, difficultyFor, type RadarCase } from './data/radarEngine'
 import { DailyDuelModal, parseDuelFromUrl, type DuelChallenge } from './components/DailyDuelModal'
 import { FoxCoach } from './components/FoxCoach'
+import { CyberMountainGame } from './components/CyberMountainGame'
 
 const radarEngine = createRadarEngine()
-type Page = 'inicio' | 'academia' | 'radar' | 'laboratorios' | 'ranking' | 'progreso' | 'configuracion'
+type Page = 'inicio' | 'academia' | 'radar' | 'cumbre' | 'laboratorios' | 'ranking' | 'progreso' | 'configuracion'
 type LessonDetail = {
   title: string
   summary: string
@@ -172,6 +173,7 @@ const navigation: { id: Page; label: string; icon: string }[] = [
   { id: 'inicio', label: 'Panel general', icon: '⌂' },
   { id: 'academia', label: 'Academia', icon: '▤' },
   { id: 'radar', label: 'Radar infinito', icon: '⚡' },
+  { id: 'cumbre', label: 'Cumbre 3D', icon: '⛰️' },
   { id: 'laboratorios', label: 'Laboratorios', icon: '⌘' },
   { id: 'ranking', label: 'Liga COAR', icon: '🏆' },
   { id: 'progreso', label: 'Mi progreso', icon: '▥' },
@@ -832,7 +834,7 @@ function App() {
           if (error) throw error
           playSound('success')
           setOtpSent(true)
-          setAuthInfo(`Te enviamos un código de seguridad a ${cleanEmail}. Cópialo de tu Gmail y pégalo abajo.`)
+          setAuthInfo(`Te enviamos un enlace/código de seguridad a ${cleanEmail}. Revisa tu Gmail para entrar.`)
         } else {
           const { error } = await supabase.auth.verifyOtp({
             email: cleanEmail,
@@ -1031,12 +1033,12 @@ function App() {
             {authMode === 'login'
               ? 'Bienvenido de vuelta'
               : authMode === 'otp'
-              ? 'Acceso rápido con código'
+              ? 'Acceso rápido con correo'
               : 'Registra tu credencial'}
           </h1>
           <p>
             {authMode === 'otp'
-              ? 'Ingresa sin contraseña: te enviamos un código de 6 dígitos directamente a tu correo.'
+              ? 'Ingresa sin contraseña: te enviamos un enlace directo o código de acceso a tu Gmail.'
               : 'Tu progreso, racha diaria y puntuación en la Liga COAR se guardan en tiempo real en PostgreSQL.'}
           </p>
 
@@ -1116,7 +1118,7 @@ function App() {
 
             {authMode === 'otp' && otpSent && (
               <label className="field-label">
-                Código de verificación recibido en Gmail
+                Código de verificación (si llegó número) o abre el enlace en tu Gmail
                 <input
                   className="search-input full-input"
                   type="text"
@@ -1171,7 +1173,7 @@ function App() {
                 : authMode === 'otp'
                 ? otpSent
                   ? 'Verificar código y entrar →'
-                  : 'Enviar código a mi Gmail →'
+                  : 'Enviar acceso a mi Gmail →'
                 : authMode === 'login'
                 ? 'Entrar al Centro de Mando →'
                 : 'Crear cuenta y entrar →'}
@@ -1188,7 +1190,7 @@ function App() {
                   setAuthInfo(null)
                 }}
               >
-                Cambiar correo o reenviar código
+                Cambiar correo o reenviar acceso
               </button>
             )}
           </form>
@@ -1610,7 +1612,7 @@ function App() {
 
           <div className="nav-section-label">PRÁCTICA Y LIGA</div>
           {navigation
-            .filter((item) => ['radar', 'laboratorios', 'ranking'].includes(item.id))
+            .filter((item) => ['radar', 'cumbre', 'laboratorios', 'ranking'].includes(item.id))
             .map((item) => (
               <button
                 key={item.id}
@@ -1722,11 +1724,14 @@ function App() {
                     Mantén tu racha de <strong>{profile.streak_days} {profile.streak_days === 1 ? 'día' : 'días'}</strong>, supera retos interactivos y escala posiciones en la Liga COAR en tiempo real.
                   </p>
                   <div className="hero-actions">
-                    <button className="primary-button" onClick={() => changePage('radar')}>
-                      ⚡ Jugar Radar Infinito
+                    <button className="primary-button" onClick={() => changePage('cumbre')}>
+                      ⛰️ Cumbre 3D
+                    </button>
+                    <button className="secondary-button" onClick={() => changePage('radar')}>
+                      ⚡ Radar Infinito
                     </button>
                     <button className="secondary-button" onClick={() => changePage('academia')}>
-                      Continuar Academia →
+                      Academia →
                     </button>
                   </div>
                 </div>
@@ -2229,6 +2234,24 @@ function App() {
             </>
           )}
 
+          {active === 'cumbre' && (
+            <>
+              <div className="page-banner">
+                <span className="eyebrow">SIMULACIÓN LOW-POLY · INSPIRADA EN INTERLAND</span>
+                <h1>⛰️ Cumbre de Privacidad</h1>
+                <p>
+                  Dirige el haz de información del Zorro Agente hacia el destinatario seguro y evita que los Bots Espías intercepten el puente.
+                </p>
+              </div>
+
+              <CyberMountainGame
+                username={profile.username}
+                playSound={playSound}
+                onRewardXp={(xpEarned, reason) => awardXp(xpEarned, reason)}
+              />
+            </>
+          )}
+
           {active === 'laboratorios' && (
             <>
               <div className="page-banner">
@@ -2362,12 +2385,33 @@ function App() {
                   {leaderboard.map((entry, idx) => {
                     const isMe = entry.id === profile.id
                     const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`
+                    const entryInitials =
+                      entry.username
+                        .trim()
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map(part => part[0]?.toUpperCase() ?? '')
+                        .join('') || 'AG'
+
                     return (
                       <div
                         key={entry.id}
                         className={`ranking-row ${isMe ? 'is-me' : ''}`}
                       >
                         <div className="rank-pos">{medal}</div>
+
+                        <div className={`rank-avatar ${idx < 3 ? `top-${idx + 1}` : ''}`}>
+                          {entry.avatar_url ? (
+                            <img
+                              src={entry.avatar_url}
+                              alt={entry.username}
+                              className="rank-avatar-img"
+                            />
+                          ) : (
+                            <span>{entryInitials}</span>
+                          )}
+                        </div>
+
                         <div className="rank-user">
                           <strong>{entry.username} {isMe ? '(Tú)' : ''}</strong>
                           <span>{entry.institution}</span>
