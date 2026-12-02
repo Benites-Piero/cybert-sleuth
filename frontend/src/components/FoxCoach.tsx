@@ -190,15 +190,19 @@ export function FoxCoach({ activePage, username }: Props) {
     }
   }
 
+  // Ocultar el zorro en Configuración para dejar el formulario libre
+  if (activePage === 'configuracion') return null
+
   return (
     <div
       data-fox-coach="true"
       style={{
         position: 'fixed',
-        bottom: 24,
-        left: 24,
+        bottom: 84,
+        right: 24,
         zIndex: 910,
         display: 'flex',
+        flexDirection: 'row-reverse',
         alignItems: 'flex-end',
         gap: 12,
         maxWidth: 'calc(100vw - 48px)',
@@ -246,7 +250,7 @@ export function FoxCoach({ activePage, username }: Props) {
             background: 'rgba(13, 20, 34, 0.95)',
             backdropFilter: 'blur(12px)',
             border: '1px solid rgba(16, 185, 129, 0.32)',
-            borderRadius: '14px 14px 14px 4px',
+            borderRadius: '14px 14px 4px 14px',
             padding: '12px 14px',
             color: '#f1f5f9',
             boxShadow: '0 16px 40px rgba(0, 0, 0, 0.6)',

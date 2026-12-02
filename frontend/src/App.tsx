@@ -548,14 +548,18 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true)
   const [profile, setProfile] = useState<ProfileRow | null>(null)
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([])
-  // Formulario de Login / Registro real en Supabase
-  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login')
+
+  // Formulario de Login / Registro / Código OTP en Supabase
+  const [authMode, setAuthMode] = useState<'login' | 'signup' | 'otp'>('login')
   const [emailInput, setEmailInput] = useState('')
   const [passwordInput, setPasswordInput] = useState('')
+  const [otpCodeInput, setOtpCodeInput] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
   const [loginName, setLoginName] = useState('')
   const [loginInstitution, setLoginInstitution] = useState('COAR')
   const [loginSpecialty, setLoginSpecialty] = useState('Detective de Phishing')
   const [authError, setAuthError] = useState<string | null>(null)
+  const [authInfo, setAuthInfo] = useState<string | null>(null)
   const [authSubmitting, setAuthSubmitting] = useState(false)
   const [signupSuccessEmail, setSignupSuccessEmail] = useState<string | null>(null)
 
@@ -564,16 +568,17 @@ function App() {
   const [combo, setCombo] = useState(1)
   const [shakeScreen, setShakeScreen] = useState(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
-const [dailyDuelOpen, setDailyDuelOpen] = useState(false)
-const [incomingDuel, setIncomingDuel] = useState<DuelChallenge | null>(null)
+  const [dailyDuelOpen, setDailyDuelOpen] = useState(false)
+  const [incomingDuel, setIncomingDuel] = useState<DuelChallenge | null>(null)
 
-useEffect(() => {
-  const duel = parseDuelFromUrl()
-  if (duel) {
-    setIncomingDuel(duel)
-    setDailyDuelOpen(true)
-  }
-}, [])
+  useEffect(() => {
+    const duel = parseDuelFromUrl()
+    if (duel) {
+      setIncomingDuel(duel)
+      setDailyDuelOpen(true)
+    }
+  }, [])
+
   // Modal de Lección Interactiva
   const [selectedModule, setSelectedModule] = useState<Module | null>(null)
   const [lessonIndex, setLessonIndex] = useState(0)
@@ -777,6 +782,27 @@ useEffect(() => {
     })
   }
 
+  const handleForgotPassword = async () => {
+    const cleanEmail = emailInput.trim()
+    if (!cleanEmail) {
+      setAuthError('Escribe primero tu correo arriba y luego presiona "¿Olvidaste tu contraseña?".')
+      return
+    }
+    setAuthError(null)
+    setAuthInfo(null)
+    setAuthSubmitting(true)
+    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo: window.location.origin,
+    })
+    setAuthSubmitting(false)
+    if (error) {
+      setAuthError(`No se pudo enviar el correo: ${error.message}`)
+    } else {
+      playSound('success')
+      setAuthInfo(`Enviamos un enlace de recuperación a ${cleanEmail}. Revisa tu bandeja o Spam.`)
+    }
+  }
+
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!isSupabaseConfigured) {
@@ -784,11 +810,42 @@ useEffect(() => {
       return
     }
     setAuthError(null)
+    setAuthInfo(null)
     setAuthSubmitting(true)
 
     try {
+      const cleanEmail = emailInput.trim()
+
+      if (authMode === 'otp') {
+        if (!otpSent) {
+          const { error } = await supabase.auth.signInWithOtp({
+            email: cleanEmail,
+            options: {
+              shouldCreateUser: true,
+              data: {
+                username: cleanEmail.split('@')[0] || 'Agente COAR',
+                institution: 'COAR',
+                specialty: 'Detective de Phishing',
+              },
+            },
+          })
+          if (error) throw error
+          playSound('success')
+          setOtpSent(true)
+          setAuthInfo(`Te enviamos un código de seguridad a ${cleanEmail}. Cópialo de tu Gmail y pégalo abajo.`)
+        } else {
+          const { error } = await supabase.auth.verifyOtp({
+            email: cleanEmail,
+            token: otpCodeInput.trim(),
+            type: 'email',
+          })
+          if (error) throw error
+          playSound('levelup')
+        }
+        return
+      }
+
       if (authMode === 'signup') {
-        const cleanEmail = emailInput.trim()
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
           password: passwordInput,
@@ -801,13 +858,22 @@ useEffect(() => {
           },
         })
         if (error) throw error
+
+        // Supabase devuelve identities vacío cuando el correo ya existe en la base de datos
+        if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setAuthError(
+            'Este correo ya tiene una cuenta registrada (Supabase no envía un segundo enlace). Inicia sesión con tu clave o usa la pestaña "Código al Gmail".'
+          )
+          return
+        }
+
         playSound('levelup')
         if (!data.session) {
           setSignupSuccessEmail(cleanEmail)
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
-          email: emailInput.trim(),
+          email: cleanEmail,
           password: passwordInput,
         })
         if (error) throw error
@@ -816,11 +882,13 @@ useEffect(() => {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error de autenticación'
       if (msg.includes('Invalid login')) {
-        setAuthError('Correo o contraseña incorrectos.')
+        setAuthError('Correo o contraseña incorrectos. Si olvidaste tu clave, usa "Código al Gmail" o recupérala.')
       } else if (msg.includes('Email not confirmed')) {
-        setAuthError('Tu cuenta aún no está activada. Abre tu Gmail y haz clic en el enlace de confirmación.')
+        setAuthError('Tu cuenta aún no está activada. Abre tu Gmail y haz clic en el enlace de confirmación o entra con "Código al Gmail".')
       } else if (msg.includes('User already registered')) {
-        setAuthError('Este correo ya está registrado. Inicia sesión o revisa tu Gmail si aún no lo confirmaste.')
+        setAuthError('Este correo ya está registrado. Inicia sesión o entra con "Código al Gmail".')
+      } else if (msg.includes('Token has expired') || msg.includes('Invalid token')) {
+        setAuthError('El código expiró o es incorrecto. Solicita uno nuevo.')
       } else {
         setAuthError(msg)
       }
@@ -880,13 +948,25 @@ useEffect(() => {
             <button
               type="button"
               className="confirm-back-btn"
+              style={{
+                background: '#10b981',
+                color: '#05140e',
+                fontWeight: 800,
+                border: 'none',
+                borderRadius: '10px',
+                padding: '12px 20px',
+                fontSize: '14px',
+                cursor: 'pointer',
+                width: '100%',
+                marginTop: '14px',
+              }}
               onClick={() => {
                 setSignupSuccessEmail(null)
                 setAuthMode('login')
                 setAuthError(null)
               }}
             >
-              Volver a Iniciar sesión
+              Volver a Iniciar sesión →
             </button>
           </div>
         </div>
@@ -916,9 +996,23 @@ useEffect(() => {
               onClick={() => {
                 setAuthMode('login')
                 setAuthError(null)
+                setAuthInfo(null)
               }}
             >
               Iniciar sesión
+            </button>
+            <button
+              type="button"
+              className={`auth-tab ${authMode === 'otp' ? 'active' : ''}`}
+              onClick={() => {
+                setAuthMode('otp')
+                setOtpSent(false)
+                setOtpCodeInput('')
+                setAuthError(null)
+                setAuthInfo(null)
+              }}
+            >
+              Código al Gmail
             </button>
             <button
               type="button"
@@ -926,18 +1020,42 @@ useEffect(() => {
               onClick={() => {
                 setAuthMode('signup')
                 setAuthError(null)
+                setAuthInfo(null)
               }}
             >
               Crear cuenta
             </button>
           </div>
 
-          <h1>{authMode === 'login' ? 'Bienvenido de vuelta' : 'Registra tu credencial'}</h1>
+          <h1>
+            {authMode === 'login'
+              ? 'Bienvenido de vuelta'
+              : authMode === 'otp'
+              ? 'Acceso rápido con código'
+              : 'Registra tu credencial'}
+          </h1>
           <p>
-            Tu progreso, racha diaria y puntuación en la Liga COAR se guardan en tiempo real en PostgreSQL.
+            {authMode === 'otp'
+              ? 'Ingresa sin contraseña: te enviamos un código de 6 dígitos directamente a tu correo.'
+              : 'Tu progreso, racha diaria y puntuación en la Liga COAR se guardan en tiempo real en PostgreSQL.'}
           </p>
 
           {authError && <div className="auth-error-msg">{authError}</div>}
+          {authInfo && (
+            <div
+              style={{
+                background: 'rgba(16, 185, 129, 0.14)',
+                border: '1px solid rgba(16, 185, 129, 0.4)',
+                color: '#a7f3d0',
+                padding: '10px 14px',
+                borderRadius: '10px',
+                fontSize: '13px',
+                marginBottom: '14px',
+              }}
+            >
+              {authInfo}
+            </div>
+          )}
 
           <form onSubmit={handleAuthSubmit} className="login-form">
             {authMode === 'signup' && (
@@ -989,32 +1107,90 @@ useEffect(() => {
                 className="search-input full-input"
                 type="email"
                 required
+                disabled={authMode === 'otp' && otpSent}
                 value={emailInput}
                 onChange={e => setEmailInput(e.target.value)}
                 placeholder="agente@ejemplo.com"
               />
             </label>
 
-            <label className="field-label">
-              Contraseña (mínimo 6 caracteres)
-              <input
-                className="search-input full-input"
-                type="password"
-                required
-                minLength={6}
-                value={passwordInput}
-                onChange={e => setPasswordInput(e.target.value)}
-                placeholder="••••••••"
-              />
-            </label>
+            {authMode === 'otp' && otpSent && (
+              <label className="field-label">
+                Código de verificación recibido en Gmail
+                <input
+                  className="search-input full-input"
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  maxLength={8}
+                  value={otpCodeInput}
+                  onChange={e => setOtpCodeInput(e.target.value)}
+                  placeholder="Ej. 482910"
+                />
+              </label>
+            )}
+
+            {authMode !== 'otp' && (
+              <label className="field-label">
+                Contraseña (mínimo 6 caracteres)
+                <input
+                  className="search-input full-input"
+                  type="password"
+                  required
+                  minLength={6}
+                  value={passwordInput}
+                  onChange={e => setPasswordInput(e.target.value)}
+                  placeholder="••••••••"
+                />
+              </label>
+            )}
+
+            {authMode === 'login' && (
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-4px' }}>
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#34d399',
+                    fontSize: '12.5px',
+                    cursor: 'pointer',
+                    padding: 0,
+                    textDecoration: 'underline',
+                  }}
+                >
+                  ¿Olvidaste tu contraseña?
+                </button>
+              </div>
+            )}
 
             <button type="submit" disabled={authSubmitting} className="primary-button lesson-complete">
               {authSubmitting
                 ? 'Conectando...'
+                : authMode === 'otp'
+                ? otpSent
+                  ? 'Verificar código y entrar →'
+                  : 'Enviar código a mi Gmail →'
                 : authMode === 'login'
-                  ? 'Entrar al Centro de Mando →'
-                  : 'Crear cuenta y entrar →'}
+                ? 'Entrar al Centro de Mando →'
+                : 'Crear cuenta y entrar →'}
             </button>
+
+            {authMode === 'otp' && otpSent && (
+              <button
+                type="button"
+                className="secondary-button"
+                style={{ width: '100%' }}
+                onClick={() => {
+                  setOtpSent(false)
+                  setOtpCodeInput('')
+                  setAuthInfo(null)
+                }}
+              >
+                Cambiar correo o reenviar código
+              </button>
+            )}
           </form>
         </div>
       </div>
@@ -2452,9 +2628,11 @@ useEffect(() => {
             <span>PLATAFORMA INTERACTIVA DE CIBERSEGURIDAD · {profile.institution}</span>
           </footer>
         </section>
-      </main> {profile && (
+      </main>
+
+      {profile && (
         <>
-<button
+          <button
             type="button"
             onClick={() => setDailyDuelOpen(true)}
             style={{
@@ -2509,8 +2687,9 @@ useEffect(() => {
                   : prev
               )
             }}
-          /><FoxCoach activePage={active} username={profile.username} />
+          />
 
+          <FoxCoach activePage={active} username={profile.username} />
         </>
       )}
     </div>
