@@ -2241,7 +2241,14 @@ h1, h2, .brand-title, .banner-title {
   color: #fff;
   overflow: hidden;
 }
-
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  display: block;
+}
 .bt-avatar-edit-badge {
   position: absolute;
   bottom: 0;
