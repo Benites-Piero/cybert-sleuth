@@ -3422,4 +3422,75 @@ button[class*='safe'],
 :is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .email-top {
   background: #e2e8f0 !important;
   color: #0f172a !important;
+}/* Etiquetas de rango épicas en Liga COAR */
+.rank-name-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rank-title-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.rank-title-badge.tier-goat {
+  background: linear-gradient(135deg, #f59e0b, #fde047);
+  color: #1c1002;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+}
+
+.rank-title-badge.tier-best {
+  background: linear-gradient(135deg, #38bdf8, #bae6fd);
+  color: #082f49;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+.rank-title-badge.tier-legend {
+  background: linear-gradient(135deg, #fb923c, #fed7aa);
+  color: #431407;
+}
+
+.rank-title-badge.tier-elite {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+
+.rank-title-badge.tier-pro {
+  background: rgba(99, 102, 241, 0.18);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  color: #a5b4fc;
+}
+
+.rank-title-badge.tier-agent {
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #94a3b8;
+}
+
+.ranking-row.is-top1 {
+  border-color: rgba(245, 158, 11, 0.55) !important;
+  box-shadow: 0 6px 24px rgba(245, 158, 11, 0.14);
+}
+
+/* Contraste de etiquetas en Modo Claro */
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .rank-title-badge.tier-elite {
+  color: #065f46;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .rank-title-badge.tier-pro {
+  color: #3730a3;
+}
+
+:is([data-theme='light'], [data-theme='claro'], [data-theme='Modo Claro'], .light-mode) .rank-title-badge.tier-agent {
+  color: #475569;
 }

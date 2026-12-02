@@ -2393,10 +2393,23 @@ function App() {
                         .map(part => part[0]?.toUpperCase() ?? '')
                         .join('') || 'AG'
 
+                    const rankBadge =
+                      idx === 0
+                        ? { label: '👑 THE GOAT · DIOS CIBERDETECTIVE', tier: 'tier-goat' }
+                        : idx === 1
+                        ? { label: '⚡ THE BEST PLAYER', tier: 'tier-best' }
+                        : idx === 2
+                        ? { label: '🔥 LEYENDA CYBER', tier: 'tier-legend' }
+                        : idx <= 4
+                        ? { label: '🛡️ ÉLITE COAR', tier: 'tier-elite' }
+                        : idx <= 9
+                        ? { label: '🕵️ DETECTIVE PRO', tier: 'tier-pro' }
+                        : { label: '🔍 AGENTE ACTIVO', tier: 'tier-agent' }
+
                     return (
                       <div
                         key={entry.id}
-                        className={`ranking-row ${isMe ? 'is-me' : ''}`}
+                        className={`ranking-row ${isMe ? 'is-me' : ''} ${idx === 0 ? 'is-top1' : ''}`}
                       >
                         <div className="rank-pos">{medal}</div>
 
@@ -2413,7 +2426,12 @@ function App() {
                         </div>
 
                         <div className="rank-user">
-                          <strong>{entry.username} {isMe ? '(Tú)' : ''}</strong>
+                          <div className="rank-name-line">
+                            <strong>{entry.username} {isMe ? '(Tú)' : ''}</strong>
+                            <span className={`rank-title-badge ${rankBadge.tier}`}>
+                              {rankBadge.label}
+                            </span>
+                          </div>
                           <span>{entry.institution}</span>
                         </div>
                         <div className="rank-streak">🔥 {entry.streak_days}d</div>
@@ -2422,6 +2440,7 @@ function App() {
                     )
                   })}
                 </div>
+
               </div>
             </>
           )}
